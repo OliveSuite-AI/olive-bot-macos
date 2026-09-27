@@ -1,0 +1,19 @@
+{
+  "id": "synthetic-bulletin-root",
+  "type": "bulletin_metadata",
+  "text": "Synthetic Agromet bulletin for hybrid retrieval tests.",
+  "synthetic": true,
+  "bulletin_no": "TEST-73/2026",
+  "issued_on": "11.09.2026",
+  "date_range": "2026-09-12_to_2026-09-16",
+  "metadata": {"synthetic": true},
+  "agro_climatic_zone_data": [
+    {"id":"positive-heavy-rain","type":"weather_warning","districts":["Koraput"],"crop":"rice","day":1,"event_type":"heavy_rain","synthetic":true,"text":"Koraput rice day 1 warning: heavy rain expected. Protect harvested rice."},
+    {"id":"positive-thunderstorm","type":"weather_warning","districts":["Koraput"],"crop":"rice","day":1,"event_type":"thunderstorm","synthetic":true,"text":"Koraput rice day 1 warning: thunderstorm risk; drain fields."},
+    {"id":"contrast-maize","type":"weather_warning","districts":["Koraput"],"crop":"maize","day":1,"synthetic":true,"text":"Koraput maize day 1 warning: heavy rain expected."},
+    {"id":"contrast-other-district","type":"weather_warning","districts":["Puri"],"crop":"rice","day":1,"event_type":"heavy_rain","synthetic":true,"text":"Puri rice day 1 warning for heavy rain near the coast."},
+    {"id":"contrast-day-two","type":"weather_warning","districts":["Koraput"],"crop":"rice","day":2,"event_type":"heavy_rain","synthetic":true,"text":"Koraput rice day 2 warning: heavy rain may continue."},
+    {"id":"contrast-clear","type":"agro_climatic_zone","districts":["Koraput"],"crop":null,"day":null,"event_type":null,"synthetic":true,"text":"Koraput agro climatic zone overview."},
+    {"id":"contrast-advisory","type":"crop_advisory","districts":["Koraput"],"crop":"rice","day":1,"synthetic":true,"text":"Koraput rice crop advisory day 1: prepare seed beds."}
+  ]
+}

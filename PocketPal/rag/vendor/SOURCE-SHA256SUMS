@@ -1,0 +1,5 @@
+f4d5842b35fa7342a37ae6972d3ef6b06caf9d115e2456975c8904c7301a063f  ggml/include/ggml-vector-index.h
+f473cbe9a905514fec684dcea3ab2833ddb4ca80c70080e07d27c15139e9951d  ggml/src/ggml-vector-index.cpp
+5e75356ca5f9d9560fabebcd111d696f6aa43e9e00e19eff0e4ebc92893e3e05  ggml/src/ggml-vector-index-turbovec.cpp
+3262d9e0a7e36084e0d7a53e6a0de4b34cfc137221e65c9fee30382e73eb340c  ggml/src/ggml-vector-index-search.cpp
+d0b5519fed9fa606a2142e11ce51e34335ca8c437c04e8ce55fb7fc926bc8258  ggml/src/ggml-vector-index-persistence.cpp

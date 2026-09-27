@@ -1,0 +1,112 @@
+name: PocketPal
+options:
+  deploymentTarget:
+    macOS: '14.0'
+settings:
+  base:
+    ARCHS: arm64
+    MACOSX_DEPLOYMENT_TARGET: '14.0'
+    CODE_SIGN_IDENTITY: '-'
+    CODE_SIGN_STYLE: Manual
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    CLANG_CXX_LANGUAGE_STANDARD: c++20
+    SWIFT_VERSION: '5.0'
+    MARKETING_VERSION: '1.16.1'
+    CURRENT_PROJECT_VERSION: '1'
+targets:
+  PocketPal:
+    type: application
+    platform: macOS
+    sources:
+      - path: PocketPal/AppDelegate.mm
+      - path: PocketPal/DesktopPlatform.mm
+      - path: PocketPal/ESP32Platform.mm
+      - path: PocketPal/RAGPlatform.mm
+      - path: PocketPal/Assets.xcassets
+        buildPhase: resources
+      - path: ../src/assets/fonts
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pocketpalai.macos
+        INFOPLIST_FILE: PocketPal/Info.plist
+        CODE_SIGN_ENTITLEMENTS: PocketPal/PocketPal.entitlements
+        LD_RUNPATH_SEARCH_PATHS: ['$(inherited)', '@executable_path/../Frameworks']
+        LIBRARY_SEARCH_PATHS: ['$(inherited)', '$(SRCROOT)/../src/native-macos/vendor', '$(SRCROOT)/build/rag-arm64']
+        HEADER_SEARCH_PATHS: ['$(inherited)', '$(SRCROOT)/PocketPal/rag/vendor']
+        OTHER_LDFLAGS: ['$(inherited)', '-ObjC', '-force_load', '$(BUILT_PRODUCTS_DIR)/LocalAIRuntimeMacOS/libLocalAIRuntimeMacOS.a', '$(SRCROOT)/build/rag-arm64/libpocketpal-rag.a', '-lomnivoice', '-framework', 'CoreBluetooth', '-framework', 'PDFKit', '-framework', 'UniformTypeIdentifiers']
+    preBuildScripts:
+      - name: Build TurboVec RAG native library
+        script: |
+          set -euo pipefail
+          "$SRCROOT/scripts/build-rag.sh"
+        basedOnDependencyAnalysis: false
+    postBuildScripts:
+      - name: Bundle React Native
+        script: |
+          set -euo pipefail
+          export PROJECT_ROOT="$SRCROOT"
+          export ENTRY_FILE=index.js
+          export FORCE_BUNDLING=1
+          export USE_HERMES=true
+          export NODE_BINARY="$(command -v node)"
+          /bin/bash "$SRCROOT/node_modules/react-native-macos/scripts/react-native-xcode.sh"
+          test -s "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/main.jsbundle"
+        basedOnDependencyAnalysis: false
+      - name: Embed OmniVoice runtime
+        script: |
+          set -euo pipefail
+          SOURCE="$SRCROOT/../src/native-macos/vendor/libomnivoice.dylib"
+          DEST="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/libomnivoice.dylib"
+          test -f "$SOURCE"
+          mkdir -p "$(dirname "$DEST")"
+          cp -f "$SOURCE" "$DEST"
+          chmod 755 "$DEST"
+          /usr/bin/codesign --force --sign "$CODE_SIGN_IDENTITY" --timestamp=none "$DEST"
+          SERVER="$SRCROOT/../src/native-macos/vendor/omnivoice-tts-server"
+          test -x "$SERVER"
+          SERVER_DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/omnivoice-tts-server"
+          mkdir -p "$(dirname "$SERVER_DEST")"
+          cp -f "$SERVER" "$SERVER_DEST"
+          chmod 755 "$SERVER_DEST"
+          /usr/bin/codesign --force --sign "$CODE_SIGN_IDENTITY" --timestamp=none "$SERVER_DEST"
+          LLAMA_SERVER="$SRCROOT/../src/native-macos/vendor/llama-server"
+          test -x "$LLAMA_SERVER"
+          LLAMA_DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/llama-server"
+          mkdir -p "$(dirname "$LLAMA_DEST")"
+          cp -f "$LLAMA_SERVER" "$LLAMA_DEST"
+          chmod 755 "$LLAMA_DEST"
+          /usr/bin/codesign --force --sign "$CODE_SIGN_IDENTITY" --timestamp=none "$LLAMA_DEST"
+          GATEWAY_DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/local-ai-gateway"
+          /usr/bin/clang -O2 -arch arm64 "$SRCROOT/PocketPal/local-ai-gateway.c" -o "$GATEWAY_DEST"
+          chmod 755 "$GATEWAY_DEST"
+          /usr/bin/codesign --force --sign "$CODE_SIGN_IDENTITY" --timestamp=none "$GATEWAY_DEST"
+          AVATAR_DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/avatar-server"
+          /usr/bin/clang -O2 -arch arm64 "$SRCROOT/PocketPal/avatar-server.c" -o "$AVATAR_DEST"
+          chmod 755 "$AVATAR_DEST"
+          /usr/bin/codesign --force --sign "$CODE_SIGN_IDENTITY" --timestamp=none "$AVATAR_DEST"
+          WHISPER_SERVER="$SRCROOT/../src/native-macos/vendor/whisper-server"
+          test -x "$WHISPER_SERVER"
+          WHISPER_DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/whisper-server"
+          mkdir -p "$(dirname "$WHISPER_DEST")"
+          cp -f "$WHISPER_SERVER" "$WHISPER_DEST"
+          chmod 755 "$WHISPER_DEST"
+          /usr/bin/codesign --force --sign "$CODE_SIGN_IDENTITY" --timestamp=none "$WHISPER_DEST"
+        basedOnDependencyAnalysis: false
+  PocketPalTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [tests/NativeAudioTests.mm]
+    dependencies:
+      - target: PocketPal
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  PocketPal:
+    build:
+      targets:
+        PocketPal: all
+    test:
+      targets: [PocketPalTests]

@@ -1,0 +1,45 @@
+{
+  "name": "pocketpal-macos",
+  "version": "1.16.1",
+  "private": true,
+  "scripts": {
+    "postinstall": "node scripts/patch-dependencies.cjs",
+    "start": "react-native start --config metro.config.js",
+    "serve": "node scripts/olive-serve.cjs",
+    "bundle": "react-native bundle --platform macos --dev false --entry-file index.js --config metro.config.js --bundle-output build/main.jsbundle --assets-dest build/assets",
+    "generate": "bash scripts/generate.sh",
+    "icons": "bash scripts/generate-app-icon.sh",
+    "icons:check": "bash scripts/generate-app-icon.sh --check",
+    "pods": "pod install",
+    "native": "bash scripts/build-omnivoice.sh",
+    "build:llama": "bash scripts/build-llama-server.sh",
+    "build:whisper": "bash scripts/build-whisper-server.sh",
+    "convert:whisper": "bash scripts/convert-whisper-model.sh",
+    "build": "bash scripts/build-debug.sh",
+    "build:release": "bash scripts/build-release.sh",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "dependencies": {
+    "react": "19.1.4",
+    "react-native": "0.81.6",
+    "react-native-macos": "0.81.9",
+    "@nozbe/watermelondb": "0.28.0",
+    "@nozbe/simdjson": "3.9.4",
+    "llama.rn": "0.12.7",
+    "mobx": "6.15.0",
+    "mobx-react-lite": "4.1.0"
+  },
+  "devDependencies": {
+    "@babel/core": "7.28.0",
+    "@babel/plugin-proposal-decorators": "7.28.0",
+    "@react-native/babel-preset": "0.81.6",
+    "@react-native/metro-config": "0.81.6",
+    "@react-native-community/cli": "20.0.0",
+    "@react-native-community/cli-platform-ios": "20.0.0",
+    "@types/react": "19.1.4",
+    "typescript": "5.8.3"
+  },
+  "engines": {
+    "node": ">=22.21.0"
+  }
+}
