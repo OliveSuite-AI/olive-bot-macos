@@ -1,5 +1,8 @@
 # Whisper build and model conversion
 
+For quantizing the converted model and importing it into Olive, see the
+[model quantization guide](docs/MODEL_QUANTIZATION.md#2-quantize-a-whisper-speech-recognition-model).
+
 Build the Apple Silicon server from the included `vendor/whisper.cpp` snapshot:
 
 ```sh

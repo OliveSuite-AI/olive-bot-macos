@@ -128,6 +128,8 @@ You do not need another Olive or PocketPal repository alongside this clone.
 Model weights are separate downloads and are not included in the repository.
 See the [Whisper guide](WHISPER.md) for model conversion and the
 [build guide](docs/BUILDING.md) for individual build steps and signing details.
+To prepare your own compatible model, follow the
+[model conversion and quantization guide](docs/MODEL_QUANTIZATION.md).
 
 ## Privacy and control
 
