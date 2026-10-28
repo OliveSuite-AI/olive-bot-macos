@@ -22,6 +22,7 @@ xcodebuild \
   -project "$ROOT_DIR/Pods/Pods.xcodeproj" \
   -scheme Pods-PocketPal \
   -configuration Release \
+  ARCHS=arm64 \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath "$DERIVED_DATA_DIR" \
   BUILD_DIR="$PRODUCTS_DIR" \
@@ -31,6 +32,7 @@ xcodebuild \
   -project "$ROOT_DIR/PocketPal.xcodeproj" \
   -scheme PocketPal \
   -configuration Release \
+  ARCHS=arm64 \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath "$DERIVED_DATA_DIR" \
   build

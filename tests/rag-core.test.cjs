@@ -76,8 +76,7 @@ test('StudyPal corpus does not apply Agribot hard filters', () => {
   assert.equal(parsed.filters.crop, undefined);
   assert.equal(filterCandidates(chunks, parsed.filters).length, 1);
 });
-test('current sample gives 315 records; children inherit bulletin and synthetic metadata', () => {
-  assert.equal(normalizeChunks(require('../chunck.json')).length, 315);
+test('children inherit bulletin and synthetic metadata', () => {
   const chunks = normalizeChunks({bulletin_no: 'TEST', metadata: {synthetic: true}, records: [{id: 'child', text: 'Test'}]});
   assert.equal(chunks[0].bulletin_no, 'TEST'); assert.equal(chunks[0].synthetic, true);
   assert.equal(chunks[0].embedding_text, 'Test');

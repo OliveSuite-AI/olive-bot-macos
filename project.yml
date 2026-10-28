@@ -25,7 +25,7 @@ targets:
       - path: PocketPal/RAGPlatform.mm
       - path: PocketPal/Assets.xcassets
         buildPhase: resources
-      - path: ../src/assets/fonts
+      - path: src/assets/fonts
         buildPhase: resources
     settings:
       base:
@@ -33,7 +33,7 @@ targets:
         INFOPLIST_FILE: PocketPal/Info.plist
         CODE_SIGN_ENTITLEMENTS: PocketPal/PocketPal.entitlements
         LD_RUNPATH_SEARCH_PATHS: ['$(inherited)', '@executable_path/../Frameworks']
-        LIBRARY_SEARCH_PATHS: ['$(inherited)', '$(SRCROOT)/../src/native-macos/vendor', '$(SRCROOT)/build/rag-arm64']
+        LIBRARY_SEARCH_PATHS: ['$(inherited)', '$(SRCROOT)/src/native-macos/vendor', '$(SRCROOT)/build/rag-arm64']
         HEADER_SEARCH_PATHS: ['$(inherited)', '$(SRCROOT)/PocketPal/rag/vendor']
         OTHER_LDFLAGS: ['$(inherited)', '-ObjC', '-force_load', '$(BUILT_PRODUCTS_DIR)/LocalAIRuntimeMacOS/libLocalAIRuntimeMacOS.a', '$(SRCROOT)/build/rag-arm64/libpocketpal-rag.a', '-lomnivoice', '-framework', 'CoreBluetooth', '-framework', 'PDFKit', '-framework', 'UniformTypeIdentifiers']
     preBuildScripts:
@@ -57,21 +57,21 @@ targets:
       - name: Embed OmniVoice runtime
         script: |
           set -euo pipefail
-          SOURCE="$SRCROOT/../src/native-macos/vendor/libomnivoice.dylib"
+          SOURCE="$SRCROOT/src/native-macos/vendor/libomnivoice.dylib"
           DEST="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/libomnivoice.dylib"
           test -f "$SOURCE"
           mkdir -p "$(dirname "$DEST")"
           cp -f "$SOURCE" "$DEST"
           chmod 755 "$DEST"
           /usr/bin/codesign --force --sign "$CODE_SIGN_IDENTITY" --timestamp=none "$DEST"
-          SERVER="$SRCROOT/../src/native-macos/vendor/omnivoice-tts-server"
+          SERVER="$SRCROOT/src/native-macos/vendor/omnivoice-tts-server"
           test -x "$SERVER"
           SERVER_DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/omnivoice-tts-server"
           mkdir -p "$(dirname "$SERVER_DEST")"
           cp -f "$SERVER" "$SERVER_DEST"
           chmod 755 "$SERVER_DEST"
           /usr/bin/codesign --force --sign "$CODE_SIGN_IDENTITY" --timestamp=none "$SERVER_DEST"
-          LLAMA_SERVER="$SRCROOT/../src/native-macos/vendor/llama-server"
+          LLAMA_SERVER="$SRCROOT/src/native-macos/vendor/llama-server"
           test -x "$LLAMA_SERVER"
           LLAMA_DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/llama-server"
           mkdir -p "$(dirname "$LLAMA_DEST")"
@@ -86,7 +86,7 @@ targets:
           /usr/bin/clang -O2 -arch arm64 "$SRCROOT/PocketPal/avatar-server.c" -o "$AVATAR_DEST"
           chmod 755 "$AVATAR_DEST"
           /usr/bin/codesign --force --sign "$CODE_SIGN_IDENTITY" --timestamp=none "$AVATAR_DEST"
-          WHISPER_SERVER="$SRCROOT/../src/native-macos/vendor/whisper-server"
+          WHISPER_SERVER="$SRCROOT/src/native-macos/vendor/whisper-server"
           test -x "$WHISPER_SERVER"
           WHISPER_DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/whisper-server"
           mkdir -p "$(dirname "$WHISPER_DEST")"

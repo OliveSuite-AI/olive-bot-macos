@@ -2,12 +2,15 @@
 set -euo pipefail
 
 MACOS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SOURCE_ROOT="${WHISPER_SOURCE_ROOT:-$MACOS_ROOT/../whisper.cpp}"
+SOURCE_ROOT="${WHISPER_SOURCE_ROOT:-$MACOS_ROOT/vendor/whisper.cpp}"
 BUILD_ROOT="${WHISPER_BUILD_ROOT:-$MACOS_ROOT/build/whisper-server-arm64}"
-STAGING="$MACOS_ROOT/../src/native-macos/vendor"
+STAGING="$MACOS_ROOT/src/native-macos/vendor"
 
 test -d "$SOURCE_ROOT" || { echo "Whisper source not found: $SOURCE_ROOT" >&2; exit 1; }
 test -f "$SOURCE_ROOT/CMakeLists.txt" || { echo "Not a whisper.cpp source root: $SOURCE_ROOT" >&2; exit 1; }
+if [[ "${NATIVE_SOURCE_VERIFY:-1}" != 0 && -f "$SOURCE_ROOT/SOURCE-SHA256SUMS" ]]; then
+  (cd "$SOURCE_ROOT" && /usr/bin/shasum -a 256 -c SOURCE-SHA256SUMS)
+fi
 mkdir -p "$STAGING"
 test -d "$STAGING"
 

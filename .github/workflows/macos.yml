@@ -1,0 +1,21 @@
+name: macOS clean build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: brew install xcodegen cmake cocoapods
+      - run: npm ci
+      - run: npm test
+      - run: npm run setup
+      - run: ditto -c -k --sequesterRsrc --keepParent build/DerivedData/Build/Products/Release/PocketPal.app build/Olive-macOS-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Olive-macOS-arm64
+          path: build/Olive-macOS-arm64.zip

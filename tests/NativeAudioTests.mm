@@ -1,5 +1,5 @@
 #import <XCTest/XCTest.h>
-#include "../../src/native-macos/AudioSamples.h"
+#include "../src/native-macos/AudioSamples.h"
 @interface NativeAudioTests : XCTestCase
 @end
 @implementation NativeAudioTests
@@ -25,7 +25,7 @@
 }
 @end
 
-#import "../../src/native-macos/LocalAIRuntimeMacOS.h"
+#import "../src/native-macos/LocalAIRuntimeMacOS.h"
 @interface LocalAIRuntimeMacOS (Testing)
 - (void)playSamples:(const std::vector<int16_t>&)pcm sampleRate:(int)rate;
 - (void)omniCancel:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject;

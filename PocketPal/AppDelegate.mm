@@ -1,7 +1,7 @@
 #import <Cocoa/Cocoa.h>
 #import <React/React-Core-umbrella.h>
 #import <CoreText/CoreText.h>
-#import "../../src/native-macos/LocalAIRuntimeMacOS.h"
+#import "../src/native-macos/LocalAIRuntimeMacOS.h"
 
 @interface AppDelegate : NSObject <NSApplicationDelegate, RCTBridgeDelegate>
 @property(nonatomic, strong) NSWindow *window;

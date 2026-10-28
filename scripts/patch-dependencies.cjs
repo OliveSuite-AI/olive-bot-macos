@@ -11,3 +11,13 @@ for (const [file, before, after] of [
   if (!source.includes(after) && !source.includes(before)) throw new Error(`Patch no longer applies: ${file}`);
   fs.writeFileSync(target, source.replace(before, after));
 }
+
+// The upstream post-install hook recursively scans every Info.plist below the
+// project. Dependency XCFrameworks contain binary plists; only app plists should
+// be rewritten, never node_modules or vendored engine examples.
+const archHelper = path.join(root, 'node_modules/react-native-macos/scripts/cocoapods/new_architecture.rb');
+const archSource = fs.readFileSync(archHelper, 'utf8');
+const before = 'excluded_info_plist = ["/Pods", "Tests", "metainternal", ".bundle", "build/", "DerivedData/"]';
+const after = 'excluded_info_plist = ["/Pods", "/node_modules/", "/vendor/", "Tests", "metainternal", ".bundle", "build/", "DerivedData/"]';
+if (!archSource.includes(before) && !archSource.includes(after)) throw new Error('React Native plist scan patch no longer applies');
+fs.writeFileSync(archHelper, archSource.replace(before, after));

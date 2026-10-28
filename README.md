@@ -3,16 +3,40 @@
 Apple Silicon, macOS 14+. The macOS dependency package is isolated from the
 mobile application's dependencies. Building from source requires Node.js
 `>=22.21.0`, Xcode with the macOS SDK, XcodeGen, CocoaPods, CMake, and a C/C++
-toolchain. The native build scripts also require the sibling source checkouts
-`../qvac-fabric-llm.cpp`, `../whisper.cpp`, and
-`../native/omnivoice/upstream` (llama and Whisper paths can be overridden with
-`LLAMA_SOURCE_ROOT` and `WHISPER_SOURCE_ROOT`). These scripts
-compile arm64 Metal sidecars and stage them under `../src/native-macos/vendor`;
-that vendor directory is generated and is not part of this package's source.
+toolchain. All application sources and the native engine source snapshots are
+included in this repository. No parent workspace or sibling checkouts are required.
+Generated native binaries are staged under `src/native-macos/vendor`.
+
+Install the full Xcode application, open it once to accept its license and finish
+installing components, then select it with
+`sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
+With Homebrew installed, install the remaining tools:
+
+```sh
+brew install node@22 xcodegen cocoapods cmake
+export PATH="$(brew --prefix node@22)/bin:$PATH"
+```
+
+The initial build needs internet access for npm and CocoaPods dependencies,
+several GB of free disk space, and time to compile the native engines.
 
 ## Build and open
 
-From this directory:
+From a fresh clone:
+
+```sh
+git clone https://github.com/OliveSuite-AI/olive-bot-macos.git
+cd olive-bot-macos
+npm run setup
+open build/DerivedData/Build/Products/Release/PocketPal.app
+```
+
+`npm run setup` checks prerequisites, installs dependencies, builds all native
+engines, generates the Xcode project, installs Pods, and builds the Release app
+for local use. Model weights are downloaded/imported through the app separately.
+Intel Macs are currently unsupported.
+
+To run the steps separately or build Debug:
 
 ```sh
 npm ci
@@ -29,8 +53,8 @@ Build all three native sidecars before generating/building the Xcode project:
 the app's build phase requires `llama-server`, `whisper-server`,
 `omnivoice-tts-server`, and `libomnivoice.dylib` in the staged vendor folder.
 `npm run native` builds only OmniVoice; it does not build llama or Whisper.
-The llama and Whisper source trees are separate dependencies and must be
-available at the paths above. `npm run generate` regenerates the Xcode project
+Native source snapshots live in `vendor/`; see its provenance documentation.
+`npm run generate` regenerates the Xcode project
 and runs CocoaPods. The Debug build first builds the CocoaPods aggregate into
 the same derived-products directory, then links the app project. This keeps
 Hermes and other pod outputs in sync with the requested Debug configuration.

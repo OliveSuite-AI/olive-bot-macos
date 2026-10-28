@@ -2,7 +2,7 @@
 set -euo pipefail
 
 MACOS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SOURCE_ROOT="${RAG_SOURCE_ROOT:-$MACOS_ROOT/../qvac-fabric-llm.cpp}"
+SOURCE_ROOT="${RAG_SOURCE_ROOT:-$MACOS_ROOT/vendor/llama.cpp}"
 BUILD_ROOT="${RAG_BUILD_ROOT:-$MACOS_ROOT/build/rag-arm64}"
 OUT="$BUILD_ROOT/libpocketpal-rag.a"
 

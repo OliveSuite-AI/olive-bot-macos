@@ -13,7 +13,7 @@ target 'PocketPal' do
     :new_arch_enabled => false,
     :app_path => Pod::Config.instance.installation_root.to_s
   )
-  pod 'LocalAIRuntimeMacOS', :path => '../src/native-macos'
+  pod 'LocalAIRuntimeMacOS', :path => 'src/native-macos'
   pod 'llama-rn', :path => './node_modules/llama.rn'
   pod 'WatermelonDB', :path => './node_modules/@nozbe/watermelondb'
   pod 'simdjson', :path => './node_modules/@nozbe/simdjson'

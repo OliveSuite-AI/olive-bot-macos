@@ -3,9 +3,9 @@ set -euo pipefail
 
 MACOS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MODEL_ROOT="${1:-${WHISPER_MODEL_ROOT:-}}"
-OPENAI_ROOT="${2:-${OPENAI_WHISPER_SOURCE_ROOT:-$MACOS_ROOT/../whisper}}"
+OPENAI_ROOT="${2:-${OPENAI_WHISPER_SOURCE_ROOT:-$MACOS_ROOT/vendor/openai-whisper}}"
 OUTPUT_ROOT="${3:-${WHISPER_MODEL_OUTPUT_ROOT:-$MACOS_ROOT/build/models}}"
-WHISPER_SOURCE_ROOT="${WHISPER_SOURCE_ROOT:-$MACOS_ROOT/../whisper.cpp}"
+WHISPER_SOURCE_ROOT="${WHISPER_SOURCE_ROOT:-$MACOS_ROOT/vendor/whisper.cpp}"
 CONVERTER="${WHISPER_CONVERTER:-$WHISPER_SOURCE_ROOT/models/convert-h5-to-ggml.py}"
 MODEL_NAME="${WHISPER_MODEL_NAME:-whisper-small-or}"
 

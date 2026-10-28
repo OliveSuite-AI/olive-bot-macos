@@ -143,7 +143,7 @@ function findServer(explicit) {
     process.env.OLIVE_LLAMA_SERVER,
     path.resolve(root, 'build/llama-server'),
     path.resolve(root, 'build/llama-server-arm64/bin/llama-server'),
-    path.resolve(root, '../src/native-macos/vendor/llama-server'),
+    path.resolve(root, 'src/native-macos/vendor/llama-server'),
     '/opt/homebrew/bin/llama-server',
     '/usr/local/bin/llama-server',
   ].filter(Boolean);

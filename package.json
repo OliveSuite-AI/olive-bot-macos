@@ -17,7 +17,8 @@
     "convert:whisper": "bash scripts/convert-whisper-model.sh",
     "build": "bash scripts/build-debug.sh",
     "build:release": "bash scripts/build-release.sh",
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "setup": "bash scripts/setup.sh"
   },
   "dependencies": {
     "react": "19.1.4",

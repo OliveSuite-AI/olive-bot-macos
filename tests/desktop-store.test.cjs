@@ -43,8 +43,8 @@ function setup({server = false, fetchImpl} = {}) {
     'react-native': {NativeModules: {DesktopPlatform: platform, LocalAIRuntime: {stopPcmStream: async () => {speechCleanupCalls.push('pcm');}, stopWavPlayback: async () => {speechCleanupCalls.push('wav');}}}, NativeEventEmitter: EventEmitter},
     'mobx': require('mobx'), '@nozbe/watermelondb': {Q: {where: (field, value) => ({field, value}), sortBy: () => ({}), desc: 'desc', asc: 'asc'}},
     'llama.rn': {initLlama: async () => context}, './database': {database},
-    '../../src/services/tts': {omniVoiceEngine: {configure(){}, loadInto: async () => {}, getVoices: async () => [{id:'auto'}], play: async () => {}}, ttsRuntime: {stop: async () => {speechCleanupCalls.push('tts'); if (speechStopGate) await speechStopGate; if (ttsStopFailure) throw ttsStopFailure;}, release: async () => {}}},
-    '../../src/services/whisper': {
+    '../src/services/tts': {omniVoiceEngine: {configure(){}, loadInto: async () => {}, getVoices: async () => [{id:'auto'}], play: async () => {}}, ttsRuntime: {stop: async () => {speechCleanupCalls.push('tts'); if (speechStopGate) await speechStopGate; if (ttsStopFailure) throw ttsStopFailure;}, release: async () => {}}},
+    '../src/services/whisper': {
       WHISPER_PORT: 8092,
       WHISPER_URL: 'http://127.0.0.1:8092',
       WHISPER_MODEL_FILENAME: 'ggml-whisper-small-or.bin',
