@@ -6,6 +6,10 @@ Olive is a React Native macOS application with Objective-C++ integrations,
 in-process inference, and bundled native server processes. Its public app name
 is Olive; the Xcode target and several internal paths retain the PocketPal name.
 
+For request-level details, see the [ASR](ASR.md), [LLM](LLM.md), and [TTS](TTS.md)
+pipeline guides. [Capacity and scaling](SCALING.md) explains what the current
+controls provide and what larger workloads would still require.
+
 ## Runtime map
 
 ```mermaid

@@ -184,6 +184,9 @@ Metro development, startup snapshots, and signing details.
 For the runtime design and upstream contributions, start with the
 [documentation index](docs/README.md), [architecture](docs/ARCHITECTURE.md), and
 [source inventory](docs/SOURCES.md).
+The [ASR](docs/ASR.md), [LLM](docs/LLM.md), and [TTS](docs/TTS.md) guides trace
+each inference flow and the project's adaptations; [capacity planning](docs/SCALING.md)
+documents current limits and future scaling work.
 
 ## Project status
 

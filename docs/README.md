@@ -15,6 +15,10 @@
 | Document | What it explains |
 | --- | --- |
 | [Architecture](ARCHITECTURE.md) | Application layers, runtime paths, model files, and build outputs |
+| [ASR pipeline](ASR.md) | Recording, Whisper transcription, lifecycle adaptations, and limits |
+| [LLM pipeline](LLM.md) | Prompt budgeting, inference paths, responses, and cancellation |
+| [TTS pipeline](TTS.md) | Speech preparation, synthesis, playback, and telemetry |
+| [Capacity and scaling](SCALING.md) | Current controls, measurement plan, and future scaling requirements |
 | [QVAC integration](QVAC.md) | The QVAC llama.cpp fork, chat server, and TurboVec retrieval |
 | [PocketPal lineage](POCKETPAL.md) | Shared application code, retained names, and differences from the mobile project |
 | [OmniVoice integration](OMNIVOICE.md) | Speech engine, model/codec pairing, native bridge, and server playback |
