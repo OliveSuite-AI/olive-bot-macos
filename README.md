@@ -181,6 +181,9 @@ curl http://127.0.0.1:7337/health
 
 See [Building and developing Olive](docs/BUILDING.md) for API examples, optional
 Metro development, startup snapshots, and signing details.
+For the runtime design and upstream contributions, start with the
+[documentation index](docs/README.md), [architecture](docs/ARCHITECTURE.md), and
+[source inventory](docs/SOURCES.md).
 
 ## Project status
 

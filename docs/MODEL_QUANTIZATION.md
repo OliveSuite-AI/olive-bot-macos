@@ -276,6 +276,12 @@ Import both resulting GGUF files through **Local AI → Import model**. Then, in
 respective roles and save preferences. Do not choose **Load for chat** for these
 speech files; importing a file into the library does not make it a chat model.
 
+**Current integration limit:** `DesktopStore.startTTS()` starts the recommended
+pair from its model manifest and overwrites these preferences. Saving custom
+paths does not guarantee normal playback will use them. Validate a custom pair
+at the engine level and integrate its selection into startup before treating it
+as an app-supported configuration. See [OmniVoice startup behavior](OMNIVOICE.md#custom-model-selection-limitation).
+
 Compare generated speech against the original pair for intelligibility,
 pronunciation, silence, clipping, and stability. Test English and Odia separately
 when relevant. Keep the source pair to diagnose quality regressions.

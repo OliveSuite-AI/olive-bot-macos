@@ -6,6 +6,8 @@ Run all commands below from the repository root. This guide covers source
 builds, local development, the API preview, and signing for local testing.
 
 For preparing model weights, see [Model conversion and quantization](MODEL_QUANTIZATION.md).
+For component responsibilities and upstream origins, see the
+[architecture](ARCHITECTURE.md) and [source inventory](SOURCES.md).
 
 Apple Silicon, macOS 14+. The macOS dependency package is isolated from the
 mobile application's dependencies. Building from source requires Node.js
