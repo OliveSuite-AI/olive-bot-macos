@@ -1,28 +1,109 @@
+<div align="center">
+
+<img src="PocketPal/Assets/PocketPal-AppIcon-Master.png" width="96" height="96" alt="Olive app icon" />
+
 # Olive for macOS
 
-Apple Silicon, macOS 14+. The macOS dependency package is isolated from the
-mobile application's dependencies. Building from source requires Node.js
-`>=22.21.0`, Xcode with the macOS SDK, XcodeGen, CocoaPods, CMake, and a C/C++
-toolchain. All application sources and the native engine source snapshots are
-included in this repository. No parent workspace or sibling checkouts are required.
-Generated native binaries are staged under `src/native-macos/vendor`.
+### Private by design. Powered by your Mac.
 
-Install the full Xcode application, open it once to accept its license and finish
-installing components, then select it with
-`sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
-With Homebrew installed, install the remaining tools:
+A local AI workspace for conversations, voice, and knowledge.<br />
+Built by **OliveSuite** for Apple Silicon.
+
+[![macOS build](https://github.com/OliveSuite-AI/olive-bot-macos/actions/workflows/macos.yml/badge.svg)](https://github.com/OliveSuite-AI/olive-bot-macos/actions/workflows/macos.yml)
+[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-38472B)](#requirements)
+[![Apple Silicon](https://img.shields.io/badge/Apple-Silicon-38472B)](#requirements)
+[![License: MIT](https://img.shields.io/badge/License-MIT-38472B)](LICENSE)
+
+[Get started](#get-started) · [Explore the product](#your-ai-workspace) · [Developer guide](docs/BUILDING.md) · [Report an issue](https://github.com/OliveSuite-AI/olive-bot-macos/issues)
+
+</div>
+
+![Olive workspace on macOS, with conversations, local models, Pals, and voice controls](docs/images/olive-workspace.png)
+
+## Intelligence, at home
+
+Olive brings language models, speech, and document search into one desktop app.
+Think through an idea, work with your own material, or listen to a response—all
+with inference running on your Mac.
+
+Choose your models. Give a Pal a purpose. Keep your conversations close.
+
+This repository contains the application and native engine sources needed to
+build it independently. The supported installation path is a source build for
+local use; public distribution signing and notarization are separate steps.
+
+## Your AI workspace
+
+| Capability | What you can do |
+| --- | --- |
+| **Local conversations** | Import or download compatible GGUF models, stream responses, and return to saved chats. |
+| **Voice, on your Mac** | Dictate with Whisper and hear responses through OmniVoice after configuring the required models. |
+| **Personal Pals** | Create assistants with their own instructions, tone, and visual identity. |
+| **Knowledge with citations** | Import structured knowledge for a Pal and retrieve relevant context for its answers. |
+| **StudyPal** | Import your own Maths or Science textbook PDF and ask questions grounded in its indexed pages. |
+| **Multilingual workflows** | Work with English and Odia, with language support and quality determined by the models you choose. |
+| **Model controls** | Manage local model files, tune inference settings, and benchmark performance on your hardware. |
+| **Developer API preview** | Connect tools to a local OpenAI-compatible chat endpoint through `olive serve`. |
+
+<details>
+<summary><strong>See the local model workspace</strong></summary>
+
+![Olive model library showing local chat, speech, and listening models](docs/images/olive-local-models.png)
+
+An app capture from the local demonstration environment. Model availability and
+readiness depend on the files installed on your Mac.
+
+</details>
+
+## The Olive experience
+
+Our visual direction puts calm conversations, natural voice, and your own
+language at the center of the experience.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/olive-voice-concept.png" alt="Olive campaign artwork illustrating voice playback" /></td>
+    <td width="50%"><img src="docs/images/olive-multilingual-concept.png" alt="Olive campaign artwork illustrating Odia and English conversations" /></td>
+  </tr>
+</table>
+
+<sub>Campaign storyboard artwork from the Olive marketing collection. These
+illustrate the product direction; the app captures above show the implemented
+interface. Speech and language quality depend on the selected models.</sub>
+
+## Get started
+
+### Requirements
+
+| Component | Requirement |
+| --- | --- |
+| Mac | Apple Silicon; Intel Macs are currently unsupported |
+| Operating system | macOS 14 or later |
+| Apple development tools | Full Xcode application with the macOS SDK and command-line tools selected |
+| JavaScript runtime | Node.js 22.21.0 or later, with npm |
+| Build tools | XcodeGen, CocoaPods, and CMake |
+| Network and storage | Internet for dependency/model downloads; several GB of free space for source builds, plus model storage |
+
+Memory requirements vary by model, context length, and enabled speech features.
+Choose models that fit your Mac's available memory.
+
+### 1. Prepare your Mac
+
+Install Xcode, open it once, accept the license, and complete its component
+installation. Then select the developer tools:
+
+```sh
+sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+```
+
+With [Homebrew](https://brew.sh/) installed:
 
 ```sh
 brew install node@22 xcodegen cocoapods cmake
 export PATH="$(brew --prefix node@22)/bin:$PATH"
 ```
 
-The initial build needs internet access for npm and CocoaPods dependencies,
-several GB of free disk space, and time to compile the native engines.
-
-## Build and open
-
-From a fresh clone:
+### 2. Build and launch
 
 ```sh
 git clone https://github.com/OliveSuite-AI/olive-bot-macos.git
@@ -31,122 +112,112 @@ npm run setup
 open build/DerivedData/Build/Products/Release/PocketPal.app
 ```
 
-`npm run setup` checks prerequisites, installs dependencies, builds all native
-engines, generates the Xcode project, installs Pods, and builds the Release app
-for local use. Model weights are downloaded/imported through the app separately.
-Intel Macs are currently unsupported.
+Setup installs the locked JavaScript dependencies, compiles the included native
+engines, installs Pods, and builds a Release app signed for local use. The first
+build can take a while because it compiles the native dependencies from source.
+You do not need another Olive or PocketPal repository alongside this clone.
 
-To run the steps separately or build Debug:
+### 3. Make it yours
 
-```sh
-npm ci
-npm run icons
-npm run build:llama
-npm run build:whisper
-npm run native
-npm run generate
-npm run build
-open build/DerivedData/Build/Products/Debug/PocketPal.app
-```
+1. Open **Local AI** to download or import a compatible chat model.
+2. Start a conversation, or create a Pal with instructions for your work.
+3. Configure the speech model and codec to hear replies; import a converted
+   Whisper model to enable local transcription.
+4. Add knowledge to a Pal, or import a textbook PDF in **StudyPal**.
 
-Build all three native sidecars before generating/building the Xcode project:
-the app's build phase requires `llama-server`, `whisper-server`,
-`omnivoice-tts-server`, and `libomnivoice.dylib` in the staged vendor folder.
-`npm run native` builds only OmniVoice; it does not build llama or Whisper.
-Native source snapshots live in `vendor/`; see its provenance documentation.
-`npm run generate` regenerates the Xcode project
-and runs CocoaPods. The Debug build first builds the CocoaPods aggregate into
-the same derived-products directory, then links the app project. This keeps
-Hermes and other pod outputs in sync with the requested Debug configuration.
-The icon catalog is included by the XcodeGen spec, so regenerate after
-changing project configuration. `npm run build:release` builds the local
-arm64 Release app instead.
+Model weights are separate downloads and are not included in the repository.
+See the [Whisper guide](WHISPER.md) for model conversion and the
+[build guide](docs/BUILDING.md) for individual build steps and signing details.
 
-Both configurations embed their JavaScript bundle and the signed OmniVoice
-runtime. A normal launch does not require Metro. The build fails if the
-JavaScript bundle is missing.
+## Privacy and control
 
-## Optional development server
+Chat inference, configured speech processing, and document retrieval run locally.
+Conversations, preferences, and model files are stored on your Mac. The current
+application data directory is `~/Library/Application Support/PocketPal`;
+the internal directory name is retained from the project's origins.
 
-Run `npm start` in this directory. Launch the Debug executable with
-`POCKETPAL_USE_METRO=1` to use the development server instead of the embedded
-bundle. Without that variable, rebuild to include JavaScript changes.
+Initial setup and model downloads require network access to dependency registries
+and model hosts. Once the necessary files are installed, local inference can run
+without an internet connection. The desktop app does not require an Olive account.
 
-## Olive developer API preview
+The developer API binds to loopback by default. Network exposure is an explicit
+configuration choice; review the [API and LAN settings](docs/BUILDING.md#olive-developer-api-preview)
+before enabling access from another device.
 
-`olive serve` is a loopback-first, single-node preview of the OliveSuite API.
-It proxies the OpenAI-compatible chat routes to an already-running local
-`llama-server`, or starts one when given a model:
+## For developers
 
-```sh
-npm run serve -- --model /path/to/tinyolive.gguf
-# or proxy the desktop sidecar:
-npm run serve -- --upstream-url http://127.0.0.1:8090
-```
+Olive combines React Native macOS with native Objective-C++ modules and Metal
+compute. The repository includes its shared application code and native source
+snapshots, along with their licenses and verification manifests.
 
-Use the exact model path for the downloaded GGUF. Once running, the supported
-preview routes are:
+| Layer | Location |
+| --- | --- |
+| Desktop interface and state | [`app/`](app/) |
+| Shared services and database | [`src/`](src/) |
+| Native macOS integration | [`PocketPal/`](PocketPal/) and [`src/native-macos/`](src/native-macos/) |
+| Engine source snapshots and provenance | [`vendor/`](vendor/README.md) |
+| Build and setup scripts | [`scripts/`](scripts/) |
+| Automated checks | [`tests/`](tests/) and [GitHub Actions](https://github.com/OliveSuite-AI/olive-bot-macos/actions) |
+
+Run the automated suite and validate the app icon assets:
 
 ```sh
-curl http://127.0.0.1:7337/health
-curl http://127.0.0.1:7337/v1/models
-curl http://127.0.0.1:7337/v1/chat/completions \
-  -H 'Content-Type: application/json' \
-  -d '{"messages":[{"role":"user","content":"ନମସ୍କାର"}],"stream":true}'
-```
-
-Non-loopback binding is opt-in and requires both `--allow-lan` and an exact
-`--token`. Raw desktop TTS remains loopback-only; speech routes return an
-explicit unavailable response until an authenticated audio upstream is
-configured with `--audio-upstream-url`. Mesh routing, cloud fallback, and
-consumer distribution are not part of this preview.
-
-## Startup verification
-
-Debug builds can capture their own rendered content, without capturing other
-applications:
-
-```sh
-POCKETPAL_STARTUP_SNAPSHOT="$PWD/build/startup.png" \
-  ./build/DerivedData/Build/Products/Debug/PocketPal.app/Contents/MacOS/PocketPal
-```
-
-After three seconds the app logs its window visibility, bounds, content-view
-count, and bridge validity, then writes the screenshot. Inspect that image:
-a successful launch command alone does not prove the interface rendered.
-
-`npm test` runs the desktop store and settings tests.
-
-## App icon and Release test build
-
-The production icon master is
-`PocketPal/Assets/PocketPal-AppIcon-Master.png`. Regenerate the complete macOS
-icon set with:
-
-```sh
-npm run icons
+npm test
 npm run icons:check
 ```
 
-Build and open the local Release app with:
+After setup, rebuild with `npm run build` for Debug or `npm run build:release`
+for Release. Both embed their JavaScript bundle and native runtimes; a normal
+launch does not require Metro.
+
+To start the developer API preview with a downloaded GGUF model:
 
 ```sh
-npm run build:release
-open build/DerivedData/Build/Products/Release/PocketPal.app
+npm run serve -- --model /absolute/path/to/model.gguf
+curl http://127.0.0.1:7337/health
 ```
 
-The Release helper builds the CocoaPods aggregate first, then the app, so the
-command works from a clean local build directory. It also re-signs the nested
-Hermes runtime for a local ad-hoc launch and applies the library-validation
-bypass only to that generated test artifact. This is not a distribution
-signing setup: a public build needs a separate distribution entitlement set
-without `get-task-allow` or the local library-validation bypass, plus a real
-team identity and notarization. Verify the signature and entitlements before
-treating it as a distributable build:
+See [Building and developing Olive](docs/BUILDING.md) for API examples, optional
+Metro development, startup snapshots, and signing details.
 
-```sh
-codesign --verify --deep --strict --verbose=2 \
-  build/DerivedData/Build/Products/Release/PocketPal.app
-codesign -dvv --entitlements :- \
-  build/DerivedData/Build/Products/Release/PocketPal.app
-```
+## Project status
+
+Olive is available here as a source-build desktop application. The included
+Release helper produces an ad-hoc signed app for local testing. A public macOS
+release requires a distribution identity, production entitlements, and Apple
+notarization; those are not configured by `npm run setup`.
+
+AI-generated responses can be inaccurate. Citations help you inspect source
+material, but do not guarantee the answer is correct. Language and speech
+coverage depend on the model, and performance depends on your hardware.
+
+## Contribute and connect
+
+Found a reproducible problem or have a concrete feature proposal? Open an
+[issue](https://github.com/OliveSuite-AI/olive-bot-macos/issues) with your macOS
+version, Mac model, build steps, and relevant logs. Remove private conversations,
+credentials, and personal file paths from public reports.
+
+For code contributions, keep changes focused, explain the user-facing outcome,
+and run the relevant checks before opening a pull request. Changes to native
+sources should retain their license notices and update the verification
+manifests described in the [vendor guide](vendor/README.md).
+
+Explore more work from [OliveSuite](https://github.com/OliveSuite-AI).
+For brand assets and their origins, see the [visual asset notes](docs/images/README.md).
+
+## License and acknowledgments
+
+Application code is distributed under the [MIT License](LICENSE), with the
+original copyright notices preserved. Bundled engines, libraries, fonts, and
+downloaded models retain their respective licenses and terms.
+
+Olive builds on PocketPal AI, React Native macOS, llama.cpp and the QVAC fabric
+fork, Whisper, OmniVoice, WatermelonDB, and the work of their contributors.
+Native snapshot provenance is documented in [`vendor/README.md`](vendor/README.md).
+
+<div align="center">
+
+**OliveSuite · Local intelligence. A little closer to your ideas.**
+
+</div>
