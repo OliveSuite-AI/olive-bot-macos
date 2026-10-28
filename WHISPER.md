@@ -1,9 +1,9 @@
 # Whisper build and model conversion
 
-Build the Apple Silicon server from a local `whisper.cpp` checkout:
+Build the Apple Silicon server from the included `vendor/whisper.cpp` snapshot:
 
 ```sh
-WHISPER_SOURCE_ROOT=/path/to/whisper.cpp npm run build:whisper
+npm run build:whisper
 ```
 
 The script uses a Release arm64 macOS 14 build with Metal embedded in the
@@ -15,14 +15,15 @@ Transformers Whisper checkpoint), first clone/export that checkpoint locally,
 then run:
 
 ```sh
-npm run convert:whisper -- /path/to/whisper-small-or /path/to/openai/whisper
+npm run convert:whisper -- /path/to/whisper-small-or
 ```
 
 The wrapper invokes whisper.cpp's official `models/convert-h5-to-ggml.py`.
 That converter loads `WhisperForConditionalGeneration` through Transformers;
 install its Python dependencies in the environment used for conversion. The
-second directory must be the OpenAI `whisper` Python source checkout, not
-whisper.cpp. Keep the OpenAI checkout at the revision expected by the selected
+optional second directory overrides the included minimal OpenAI `whisper`
+converter sources under `vendor/openai-whisper`. It must be the OpenAI Python
+source checkout, not whisper.cpp. Keep an override at the revision expected by the selected
 whisper.cpp converter (record and, when reproducibility matters, enforce its
 full SHA with `OPENAI_WHISPER_REVISION=...`). Do not mix an unrelated fork or
 revision: changes to `whisper/model.py` can make conversion fail or produce an
@@ -32,7 +33,6 @@ local build artifact.
 
 Build and run the macOS app after staging both artifacts:
 
-  cd macos
   npm run pods
   npm run build
 
