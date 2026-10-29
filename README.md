@@ -73,6 +73,15 @@ interface. Speech and language quality depend on the selected models.</sub>
 
 ## Get started
 
+### Download a preview release
+
+Versioned Apple Silicon preview builds are published on the
+[GitHub Releases page](https://github.com/OliveSuite-AI/olive-bot-macos/releases).
+Each release includes a ZIP, a DMG with an Applications shortcut, and SHA-256
+checksums. Releases are ad-hoc signed and not notarized; macOS may ask you to
+approve opening the app manually. Use a source build below if you prefer to
+build it yourself.
+
 ### Requirements
 
 | Component | Requirement |
@@ -210,6 +219,15 @@ For code contributions, keep changes focused, explain the user-facing outcome,
 and run the relevant checks before opening a pull request. Changes to native
 sources should retain their license notices and update the verification
 manifests described in the [vendor guide](vendor/README.md).
+
+To publish a preview release, set the same version in `package.json` and
+`project.yml`, run `npm run generate` to refresh the Xcode project, and commit
+the generated project. After that change is on the default branch, push its
+matching `v<VERSION>` tag (for example, `v1.16.1`). GitHub Actions validates all
+version settings and the built app, then attaches a ZIP, DMG, and `SHA256SUMS`
+file to a prerelease. The preview is ad-hoc signed and not notarized;
+distribution signing and Apple notarization are not configured in this
+repository.
 
 Explore more work from [OliveSuite](https://github.com/OliveSuite-AI).
 For brand assets and their origins, see the [visual asset notes](docs/images/README.md).

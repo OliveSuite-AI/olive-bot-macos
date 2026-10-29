@@ -1,21 +1,124 @@
 name: macOS clean build
 on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 90
+    outputs:
+      version: ${{ steps.package.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
+      - name: Validate release tag version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node scripts/validate-release-version.cjs "$GITHUB_REF_NAME"
       - run: brew install xcodegen cmake cocoapods
       - run: npm ci
       - run: npm test
       - run: npm run setup
-      - run: ditto -c -k --sequesterRsrc --keepParent build/DerivedData/Build/Products/Release/PocketPal.app build/Olive-macOS-arm64.zip
+      - name: Verify built app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          expected_version="$(node -p "require('./package.json').version")"
+          app_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
+            build/DerivedData/Build/Products/Release/PocketPal.app/Contents/Info.plist)"
+          test "$app_version" = "$expected_version" || {
+            echo "Built app version ${app_version} does not match package.json ${expected_version}." >&2
+            exit 1
+          }
+      - name: Package app ZIP
+        id: package
+        run: |
+          app_version="$(node -p "require('./package.json').version")"
+          archive="Olive-macOS-arm64-v${app_version}.zip"
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/DerivedData/Build/Products/Release/PocketPal.app "build/${archive}"
+          echo "version=${app_version}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: Olive-macOS-arm64
-          path: build/Olive-macOS-arm64.zip
+          name: olive-macos-app
+          path: build/Olive-macOS-arm64-v${{ steps.package.outputs.version }}.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: olive-macos-app
+          path: dist
+      - name: Build DMG and checksums
+        env:
+          APP_VERSION: ${{ needs.build.outputs.version }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test "$RELEASE_TAG" = "v${APP_VERSION}"
+          archive="Olive-macOS-arm64-v${APP_VERSION}.zip"
+          dmg="Olive-macOS-arm64-v${APP_VERSION}.dmg"
+          mkdir -p dist/unpacked dist/dmg-root
+          ditto -x -k "dist/${archive}" dist/unpacked
+          test -d dist/unpacked/PocketPal.app
+          ditto dist/unpacked/PocketPal.app dist/dmg-root/PocketPal.app
+          ln -s /Applications dist/dmg-root/Applications
+          hdiutil create \
+            -volname "Olive v${APP_VERSION}" \
+            -srcfolder dist/dmg-root \
+            -format UDZO \
+            -imagekey zlib-level=9 \
+            -ov "dist/${dmg}"
+          hdiutil verify "dist/${dmg}"
+          (cd dist && shasum -a 256 "${archive}" "${dmg}" > SHA256SUMS)
+      - name: Compose generated release notes
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api --method POST \
+            "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            --field "tag_name=${RELEASE_TAG}" \
+            --jq .body > dist/generated-notes.md
+          {
+            printf '%s\n\n' '## Preview build' \
+              'This app is ad-hoc signed and is not notarized by Apple. macOS may require you to approve opening it manually. Install only if you trust this release.' \
+              '' '## Changes'
+            cat dist/generated-notes.md
+          } > dist/RELEASE_NOTES.md
+      - name: Publish GitHub Release
+        env:
+          APP_VERSION: ${{ needs.build.outputs.version }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          assets=(
+            "dist/Olive-macOS-arm64-v${APP_VERSION}.zip"
+            "dist/Olive-macOS-arm64-v${APP_VERSION}.dmg"
+            dist/SHA256SUMS
+          )
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${assets[@]}" \
+              --verify-tag \
+              --title "Olive for macOS ${APP_VERSION} (Preview)" \
+              --notes-file dist/RELEASE_NOTES.md \
+              --prerelease
+          fi
