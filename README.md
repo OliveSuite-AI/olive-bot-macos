@@ -223,7 +223,7 @@ manifests described in the [vendor guide](vendor/README.md).
 To publish a preview release, set the same version in `package.json` and
 `project.yml`, run `npm run generate` to refresh the Xcode project, and commit
 the generated project. After that change is on the default branch, push its
-matching `v<VERSION>` tag (for example, `v1.16.1`). GitHub Actions validates all
+matching `v<VERSION>` tag (for example, `v0.0.2`). GitHub Actions validates all
 version settings and the built app, then attaches a ZIP, DMG, and `SHA256SUMS`
 file to a prerelease. The preview is ad-hoc signed and not notarized;
 distribution signing and Apple notarization are not configured in this
