@@ -6,6 +6,13 @@ DERIVED_DATA_DIR="$ROOT_DIR/build/DerivedData"
 PRODUCTS_DIR="$DERIVED_DATA_DIR/Build/Products"
 APP_PATH="$PRODUCTS_DIR/Release/PocketPal.app"
 
+# Rebuilding and signing in place can invalidate a running copy's mapped code.
+if [[ -f "$APP_PATH/Contents/MacOS/PocketPal" ]] &&
+  /usr/sbin/lsof -nP -a -d txt -t "$APP_PATH/Contents/MacOS/PocketPal" >/dev/null; then
+  echo "Quit the running Release PocketPal app before rebuilding: $APP_PATH" >&2
+  exit 1
+fi
+
 if [[ ! -d "$ROOT_DIR/Pods/Pods.xcodeproj" ]]; then
   echo "Missing CocoaPods project. Run npm run generate before building Release." >&2
   exit 1

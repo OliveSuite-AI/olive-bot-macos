@@ -20,6 +20,9 @@
 #import <netinet/in.h>
 #import <net/if.h>
 
+// A cold Metal shader compilation can outlast normal model loading.
+static const NSTimeInterval voiceServerStartupTimeout = 60;
+
 static BOOL isWhisperModelMagic(NSData *magic) {
   if (magic.length != sizeof(uint32_t)) return NO;
   const unsigned char *bytes = (const unsigned char *)magic.bytes;
@@ -324,7 +327,7 @@ RCT_EXPORT_METHOD(startTTS:(NSString *)modelPath codecPath:(NSString *)codecPath
   dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
     NSString *probeHost = @"127.0.0.1";
     NSURL *url = [NSURL URLWithString:[NSString stringWithFormat:@"http://%@:%@/health", probeHost, port.stringValue]];
-    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:15]; BOOL healthy = NO;
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:voiceServerStartupTimeout]; BOOL healthy = NO;
     while ([deadline timeIntervalSinceNow] > 0 && self.ttsProcess == task && task.isRunning) {
       NSURLRequest *request = [NSURLRequest requestWithURL:url cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:.75];
       NSHTTPURLResponse *response = nil;
@@ -535,7 +538,7 @@ RCT_EXPORT_METHOD(startWhisper:(NSString *)modelPath host:(NSString *)host port:
   }
   dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
     NSURL *healthURL = [NSURL URLWithString:[NSString stringWithFormat:@"http://127.0.0.1:%ld/health", (long)portNumber]];
-    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:20];
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:voiceServerStartupTimeout];
     BOOL healthy = NO;
     while ([deadline timeIntervalSinceNow] > 0 && self.whisperProcess == task && task.isRunning) {
       NSURLRequest *request = [NSURLRequest requestWithURL:healthURL cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:.5];

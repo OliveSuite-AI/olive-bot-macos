@@ -2643,7 +2643,7 @@ bf4324f4dec1540f6da6f39d543c7cc73e49fa90890a686ec0dcc7d1f448f886  ./tools/ui/doc
 b7bf0ddf80d48e0c9a4206a842a1366a410f9154cf130e04f0674085116034f5  ./tools/ui/docs/flows/models-flow.md
 bc0e11268acc694efbc8e4b164b981d8e54abe3c92f0f926497d7c9d9ebb6ad3  ./tools/ui/docs/flows/server-flow.md
 483bffd5fcf7ad9fe2fcc69d409c46b742917828108c1e73df54f681381364f9  ./tools/ui/docs/flows/settings-flow.md
-73c1f35d85cd1e3ba306412cfe08782c039d76f142a2bf3cb28f7e48d9370964  ./tools/ui/embed.cpp
+8c16ef66d445c2f763766577537d8b25c2d08e4c7ea9a710123a2472deedda58  ./tools/ui/embed.cpp
 98d14e76662e37053fe6a368eed1c9e84c83968cd5978c29ae5b887ea015ed18  ./tools/ui/eslint.config.js
 fcb11ae091d5477cf7f115be3674958d1ff36f819031df37a4a88d5e3052e5bf  ./tools/ui/package-lock.json
 d3ba658c36473ed91adbf8dc2f94cff15a50b3d9eb3337e73a389dc7c91b61d4  ./tools/ui/package.json

@@ -7,18 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1655EAE6AC5A6A301C83BEF3 /* libPods-PocketPal-PocketPalTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6232B25A2ED40B1B5245E96D /* libPods-PocketPal-PocketPalTests.a */; };
+		19852809913A78F649ACF7F1 /* Fraunces-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = C456F586C9BAF96A53E93064 /* Fraunces-OFL.txt */; };
+		1BA3FA8D57EABC26E556FA3E /* libPods-PocketPal-PocketPalTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 553265C65899A9AC4FFBDE7E /* libPods-PocketPal-PocketPalTests.a */; };
 		284F78158EC039C32769EEED /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2F9B01326943C0448B34EAA8 /* AppDelegate.mm */; };
 		38E3910557161C6379397884 /* ESP32Platform.mm in Sources */ = {isa = PBXBuildFile; fileRef = 42BE1CAEE55162FAC4D1644B /* ESP32Platform.mm */; };
 		447F45490E2145182F81B0B2 /* Inter-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FA636E4B9EF40BE763B875F4 /* Inter-Regular.ttf */; };
 		5FF3CD5D76C9B0C04B2FF109 /* JetBrainsMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C7D112089F6008A57F4AB566 /* JetBrainsMono-Regular.ttf */; };
-		635F5F8534CAB9F2E5063F06 /* libPods-PocketPal.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B798FFCBE6993D52295028C /* libPods-PocketPal.a */; };
+		600879E1CD22512F6E56826A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1A1BC1D1DDD50DCE203F000A /* PrivacyInfo.xcprivacy */; };
 		6B32DA4CDA9B4484EF5E2BBC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 928C9ACB76681A77145E4950 /* Assets.xcassets */; };
+		7D5FDADE33B1473FA2E8CA06 /* JetBrainsMono-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = A54AB25C028B9F26652B6C3A /* JetBrainsMono-OFL.txt */; };
 		93B4C54132A530C289F12530 /* DesktopPlatform.mm in Sources */ = {isa = PBXBuildFile; fileRef = E53B1B46086972B23D842AB0 /* DesktopPlatform.mm */; };
 		9AC65EF2D105686FE5FA8075 /* Fraunces-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A660337C3893523F0A9283F4 /* Fraunces-Regular.ttf */; };
 		9E51CBE88732F66C5BA967D3 /* NativeAudioTests.mm in Sources */ = {isa = PBXBuildFile; fileRef = 8440A511D25E0386FB7224D7 /* NativeAudioTests.mm */; };
 		A934165DDC087BBEA89D7E5B /* RAGPlatform.mm in Sources */ = {isa = PBXBuildFile; fileRef = 07C5D91AD3B79750E0583486 /* RAGPlatform.mm */; };
-		BB4D2B74D5CEF4AEBF2E1769 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CFE741666B27DB412E943ACF /* PrivacyInfo.xcprivacy */; };
+		B5E075A0B1EB402240B85DDE /* libPods-PocketPal.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F2D923EC48EE62D96B179156 /* libPods-PocketPal.a */; };
+		EB2B2440653BEAF28DC8A8D6 /* Inter-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5B8AED114F488BB037808B1E /* Inter-OFL.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,38 +37,41 @@
 /* Begin PBXFileReference section */
 		07C5D91AD3B79750E0583486 /* RAGPlatform.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = RAGPlatform.mm; sourceTree = "<group>"; };
 		0E44DF9673CAACD8310B9928 /* PocketPalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PocketPalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		221C603C540E2FB26CCC9623 /* Pods-PocketPal.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PocketPal.debug.xcconfig"; path = "Target Support Files/Pods-PocketPal/Pods-PocketPal.debug.xcconfig"; sourceTree = "<group>"; };
+		1A1BC1D1DDD50DCE203F000A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = ../PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		283E81A052CCC79F750B37AD /* Pods-PocketPal-PocketPalTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PocketPal-PocketPalTests.debug.xcconfig"; path = "Target Support Files/Pods-PocketPal-PocketPalTests/Pods-PocketPal-PocketPalTests.debug.xcconfig"; sourceTree = "<group>"; };
 		2F9B01326943C0448B34EAA8 /* AppDelegate.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = AppDelegate.mm; sourceTree = "<group>"; };
+		3C458CB0E0139A43A64E5868 /* Pods-PocketPal.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PocketPal.debug.xcconfig"; path = "Target Support Files/Pods-PocketPal/Pods-PocketPal.debug.xcconfig"; sourceTree = "<group>"; };
 		3EB48FD3CB44D1CECEC0B062 /* PocketPal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PocketPal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		42BE1CAEE55162FAC4D1644B /* ESP32Platform.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = ESP32Platform.mm; sourceTree = "<group>"; };
-		4344962EE253EF76F29BDC97 /* Pods-PocketPal.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PocketPal.release.xcconfig"; path = "Target Support Files/Pods-PocketPal/Pods-PocketPal.release.xcconfig"; sourceTree = "<group>"; };
-		5B798FFCBE6993D52295028C /* libPods-PocketPal.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-PocketPal.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		6232B25A2ED40B1B5245E96D /* libPods-PocketPal-PocketPalTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-PocketPal-PocketPalTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		75F1EFA7053A53174C1E72D8 /* Pods-PocketPal-PocketPalTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PocketPal-PocketPalTests.debug.xcconfig"; path = "Target Support Files/Pods-PocketPal-PocketPalTests/Pods-PocketPal-PocketPalTests.debug.xcconfig"; sourceTree = "<group>"; };
+		553265C65899A9AC4FFBDE7E /* libPods-PocketPal-PocketPalTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-PocketPal-PocketPalTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		5B8AED114F488BB037808B1E /* Inter-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Inter-OFL.txt"; sourceTree = "<group>"; };
 		8440A511D25E0386FB7224D7 /* NativeAudioTests.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = NativeAudioTests.mm; sourceTree = "<group>"; };
 		928C9ACB76681A77145E4950 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		947422867E4FF9F38EAF443F /* Pods-PocketPal.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PocketPal.release.xcconfig"; path = "Target Support Files/Pods-PocketPal/Pods-PocketPal.release.xcconfig"; sourceTree = "<group>"; };
+		A54AB25C028B9F26652B6C3A /* JetBrainsMono-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "JetBrainsMono-OFL.txt"; sourceTree = "<group>"; };
 		A660337C3893523F0A9283F4 /* Fraunces-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Fraunces-Regular.ttf"; sourceTree = "<group>"; };
-		C61BDBD546E2E7218A569184 /* Pods-PocketPal-PocketPalTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PocketPal-PocketPalTests.release.xcconfig"; path = "Target Support Files/Pods-PocketPal-PocketPalTests/Pods-PocketPal-PocketPalTests.release.xcconfig"; sourceTree = "<group>"; };
+		C456F586C9BAF96A53E93064 /* Fraunces-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Fraunces-OFL.txt"; sourceTree = "<group>"; };
 		C7D112089F6008A57F4AB566 /* JetBrainsMono-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "JetBrainsMono-Regular.ttf"; sourceTree = "<group>"; };
-		CFE741666B27DB412E943ACF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = ../PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		E38FEBB8D80A35B01FDE0807 /* Pods-PocketPal-PocketPalTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PocketPal-PocketPalTests.release.xcconfig"; path = "Target Support Files/Pods-PocketPal-PocketPalTests/Pods-PocketPal-PocketPalTests.release.xcconfig"; sourceTree = "<group>"; };
 		E53B1B46086972B23D842AB0 /* DesktopPlatform.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = DesktopPlatform.mm; sourceTree = "<group>"; };
+		F2D923EC48EE62D96B179156 /* libPods-PocketPal.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-PocketPal.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		FA636E4B9EF40BE763B875F4 /* Inter-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Regular.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		29A63785DDE3A34973E72F0F /* Frameworks */ = {
+		126F0963AB1B07E1B07BC4E4 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				635F5F8534CAB9F2E5063F06 /* libPods-PocketPal.a in Frameworks */,
+				1BA3FA8D57EABC26E556FA3E /* libPods-PocketPal-PocketPalTests.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		97C767E71682EECBD7348316 /* Frameworks */ = {
+		E6234E2AE9752A8EDAD75311 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1655EAE6AC5A6A301C83BEF3 /* libPods-PocketPal-PocketPalTests.a in Frameworks */,
+				B5E075A0B1EB402240B85DDE /* libPods-PocketPal.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -80,7 +86,7 @@
 				E53B1B46086972B23D842AB0 /* DesktopPlatform.mm */,
 				42BE1CAEE55162FAC4D1644B /* ESP32Platform.mm */,
 				07C5D91AD3B79750E0583486 /* RAGPlatform.mm */,
-				CFE741666B27DB412E943ACF /* PrivacyInfo.xcprivacy */,
+				1A1BC1D1DDD50DCE203F000A /* PrivacyInfo.xcprivacy */,
 			);
 			path = PocketPal;
 			sourceTree = "<group>";
@@ -93,36 +99,39 @@
 			path = tests;
 			sourceTree = "<group>";
 		};
-		1C871CA3A6F221582EA6BACB /* Frameworks */ = {
+		1B8BF5638B3E5D9088634C1A /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				5B798FFCBE6993D52295028C /* libPods-PocketPal.a */,
-				6232B25A2ED40B1B5245E96D /* libPods-PocketPal-PocketPalTests.a */,
+				3C458CB0E0139A43A64E5868 /* Pods-PocketPal.debug.xcconfig */,
+				947422867E4FF9F38EAF443F /* Pods-PocketPal.release.xcconfig */,
+				283E81A052CCC79F750B37AD /* Pods-PocketPal-PocketPalTests.debug.xcconfig */,
+				E38FEBB8D80A35B01FDE0807 /* Pods-PocketPal-PocketPalTests.release.xcconfig */,
 			);
-			name = Frameworks;
+			name = Pods;
+			path = Pods;
 			sourceTree = "<group>";
 		};
 		63791117F138EA818CA2675A /* fonts */ = {
 			isa = PBXGroup;
 			children = (
+				C456F586C9BAF96A53E93064 /* Fraunces-OFL.txt */,
 				A660337C3893523F0A9283F4 /* Fraunces-Regular.ttf */,
+				5B8AED114F488BB037808B1E /* Inter-OFL.txt */,
 				FA636E4B9EF40BE763B875F4 /* Inter-Regular.ttf */,
+				A54AB25C028B9F26652B6C3A /* JetBrainsMono-OFL.txt */,
 				C7D112089F6008A57F4AB566 /* JetBrainsMono-Regular.ttf */,
 			);
 			name = fonts;
 			path = src/assets/fonts;
 			sourceTree = "<group>";
 		};
-		AB912553FE52256A4772D0E2 /* Pods */ = {
+		6E9C6500CFFDF5AE41AA72E9 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				221C603C540E2FB26CCC9623 /* Pods-PocketPal.debug.xcconfig */,
-				4344962EE253EF76F29BDC97 /* Pods-PocketPal.release.xcconfig */,
-				75F1EFA7053A53174C1E72D8 /* Pods-PocketPal-PocketPalTests.debug.xcconfig */,
-				C61BDBD546E2E7218A569184 /* Pods-PocketPal-PocketPalTests.release.xcconfig */,
+				F2D923EC48EE62D96B179156 /* libPods-PocketPal.a */,
+				553265C65899A9AC4FFBDE7E /* libPods-PocketPal-PocketPalTests.a */,
 			);
-			name = Pods;
-			path = Pods;
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		B57FA59DA9DCB9CD072E81F8 = {
@@ -132,8 +141,8 @@
 				0D21EC3695936C41D93ACF0B /* PocketPal */,
 				117780A390DD0DDDE4D6F21B /* tests */,
 				F62136373C75D363971B84CA /* Products */,
-				AB912553FE52256A4772D0E2 /* Pods */,
-				1C871CA3A6F221582EA6BACB /* Frameworks */,
+				1B8BF5638B3E5D9088634C1A /* Pods */,
+				6E9C6500CFFDF5AE41AA72E9 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -153,15 +162,15 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = B2D21D4246B7A77CBC6F0867 /* Build configuration list for PBXNativeTarget "PocketPal" */;
 			buildPhases = (
-				2334FBBD4E56BBC9C578E03C /* [CP] Check Pods Manifest.lock */,
+				EED37E31557ECFAF8946712E /* [CP] Check Pods Manifest.lock */,
 				A077B9C03EB65572FCE007B6 /* Build TurboVec RAG native library */,
 				5FB8B3A2FE047A0511C3D357 /* Sources */,
 				EBDEE2F5CE8F51706D43322D /* Resources */,
 				EBA8BFD4FD19EADD53122959 /* Bundle React Native */,
 				7C6EEB2352032DA33EA4BA82 /* Embed OmniVoice runtime */,
-				29A63785DDE3A34973E72F0F /* Frameworks */,
-				2CC21B057B3C2317219B0A85 /* [CP] Embed Pods Frameworks */,
-				98EA080AF9CAD4C4065A53A2 /* [CP] Copy Pods Resources */,
+				E6234E2AE9752A8EDAD75311 /* Frameworks */,
+				C739815B7ED6F04C2A459DFB /* [CP] Embed Pods Frameworks */,
+				ECCB61F13D84AD367AB6DDB7 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -176,11 +185,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = FDF9870558A18AEBD0288F74 /* Build configuration list for PBXNativeTarget "PocketPalTests" */;
 			buildPhases = (
-				BC037E6DDC14B482C3DA2F33 /* [CP] Check Pods Manifest.lock */,
+				8A036AC11725F014B6727542 /* [CP] Check Pods Manifest.lock */,
 				EB22F9EE9F2EE2815C178485 /* Sources */,
-				97C767E71682EECBD7348316 /* Frameworks */,
-				84F493ADF5A2231BFCB84076 /* [CP] Embed Pods Frameworks */,
-				58815034C366E043CE871628 /* [CP] Copy Pods Resources */,
+				126F0963AB1B07E1B07BC4E4 /* Frameworks */,
+				DBA0EF9856E21808E9D58E32 /* [CP] Embed Pods Frameworks */,
+				2414A9EC166E469DD553E35A /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -199,7 +208,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					59A709810B794891A90D243E = {
 						ProvisioningStyle = Manual;
@@ -235,56 +244,20 @@
 			buildActionMask = 2147483647;
 			files = (
 				6B32DA4CDA9B4484EF5E2BBC /* Assets.xcassets in Resources */,
+				19852809913A78F649ACF7F1 /* Fraunces-OFL.txt in Resources */,
 				9AC65EF2D105686FE5FA8075 /* Fraunces-Regular.ttf in Resources */,
+				EB2B2440653BEAF28DC8A8D6 /* Inter-OFL.txt in Resources */,
 				447F45490E2145182F81B0B2 /* Inter-Regular.ttf in Resources */,
+				7D5FDADE33B1473FA2E8CA06 /* JetBrainsMono-OFL.txt in Resources */,
 				5FF3CD5D76C9B0C04B2FF109 /* JetBrainsMono-Regular.ttf in Resources */,
-				BB4D2B74D5CEF4AEBF2E1769 /* PrivacyInfo.xcprivacy in Resources */,
+				600879E1CD22512F6E56826A /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		2334FBBD4E56BBC9C578E03C /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-PocketPal-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		2CC21B057B3C2317219B0A85 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		58815034C366E043CE871628 /* [CP] Copy Pods Resources */ = {
+		2414A9EC166E469DD553E35A /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -320,60 +293,7 @@
 			shellPath = /bin/sh;
 			shellScript = "set -euo pipefail\nSOURCE=\"$SRCROOT/src/native-macos/vendor/libomnivoice.dylib\"\nDEST=\"$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/libomnivoice.dylib\"\ntest -f \"$SOURCE\"\nmkdir -p \"$(dirname \"$DEST\")\"\ncp -f \"$SOURCE\" \"$DEST\"\nchmod 755 \"$DEST\"\n/usr/bin/codesign --force --sign \"$CODE_SIGN_IDENTITY\" --timestamp=none \"$DEST\"\nSERVER=\"$SRCROOT/src/native-macos/vendor/omnivoice-tts-server\"\ntest -x \"$SERVER\"\nSERVER_DEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/omnivoice-tts-server\"\nmkdir -p \"$(dirname \"$SERVER_DEST\")\"\ncp -f \"$SERVER\" \"$SERVER_DEST\"\nchmod 755 \"$SERVER_DEST\"\n/usr/bin/codesign --force --sign \"$CODE_SIGN_IDENTITY\" --timestamp=none \"$SERVER_DEST\"\nLLAMA_SERVER=\"$SRCROOT/src/native-macos/vendor/llama-server\"\ntest -x \"$LLAMA_SERVER\"\nLLAMA_DEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/llama-server\"\nmkdir -p \"$(dirname \"$LLAMA_DEST\")\"\ncp -f \"$LLAMA_SERVER\" \"$LLAMA_DEST\"\nchmod 755 \"$LLAMA_DEST\"\n/usr/bin/codesign --force --sign \"$CODE_SIGN_IDENTITY\" --timestamp=none \"$LLAMA_DEST\"\nGATEWAY_DEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/local-ai-gateway\"\n/usr/bin/clang -O2 -arch arm64 \"$SRCROOT/PocketPal/local-ai-gateway.c\" -o \"$GATEWAY_DEST\"\nchmod 755 \"$GATEWAY_DEST\"\n/usr/bin/codesign --force --sign \"$CODE_SIGN_IDENTITY\" --timestamp=none \"$GATEWAY_DEST\"\nAVATAR_DEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/avatar-server\"\n/usr/bin/clang -O2 -arch arm64 \"$SRCROOT/PocketPal/avatar-server.c\" -o \"$AVATAR_DEST\"\nchmod 755 \"$AVATAR_DEST\"\n/usr/bin/codesign --force --sign \"$CODE_SIGN_IDENTITY\" --timestamp=none \"$AVATAR_DEST\"\nWHISPER_SERVER=\"$SRCROOT/src/native-macos/vendor/whisper-server\"\ntest -x \"$WHISPER_SERVER\"\nWHISPER_DEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/../MacOS/whisper-server\"\nmkdir -p \"$(dirname \"$WHISPER_DEST\")\"\ncp -f \"$WHISPER_SERVER\" \"$WHISPER_DEST\"\nchmod 755 \"$WHISPER_DEST\"\n/usr/bin/codesign --force --sign \"$CODE_SIGN_IDENTITY\" --timestamp=none \"$WHISPER_DEST\"\n";
 		};
-		84F493ADF5A2231BFCB84076 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-PocketPal-PocketPalTests/Pods-PocketPal-PocketPalTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-PocketPal-PocketPalTests/Pods-PocketPal-PocketPalTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PocketPal-PocketPalTests/Pods-PocketPal-PocketPalTests-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		98EA080AF9CAD4C4065A53A2 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		A077B9C03EB65572FCE007B6 /* Build TurboVec RAG native library */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Build TurboVec RAG native library";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "set -euo pipefail\n\"$SRCROOT/scripts/build-rag.sh\"\n";
-		};
-		BC037E6DDC14B482C3DA2F33 /* [CP] Check Pods Manifest.lock */ = {
+		8A036AC11725F014B6727542 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -395,6 +315,59 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
+		A077B9C03EB65572FCE007B6 /* Build TurboVec RAG native library */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build TurboVec RAG native library";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -euo pipefail\n\"$SRCROOT/scripts/build-rag.sh\"\n";
+		};
+		C739815B7ED6F04C2A459DFB /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		DBA0EF9856E21808E9D58E32 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PocketPal-PocketPalTests/Pods-PocketPal-PocketPalTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PocketPal-PocketPalTests/Pods-PocketPal-PocketPalTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PocketPal-PocketPalTests/Pods-PocketPal-PocketPalTests-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
 		EBA8BFD4FD19EADD53122959 /* Bundle React Native */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -413,6 +386,45 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "set -euo pipefail\nexport PROJECT_ROOT=\"$SRCROOT\"\nexport ENTRY_FILE=index.js\nexport FORCE_BUNDLING=1\nexport USE_HERMES=true\nexport NODE_BINARY=\"$(command -v node)\"\n/bin/bash \"$SRCROOT/node_modules/react-native-macos/scripts/react-native-xcode.sh\"\ntest -s \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/main.jsbundle\"\n";
+		};
+		ECCB61F13D84AD367AB6DDB7 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PocketPal/Pods-PocketPal-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		EED37E31557ECFAF8946712E /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-PocketPal-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -586,7 +598,7 @@
 		};
 		9D844A86327AC3B8862803C6 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 221C603C540E2FB26CCC9623 /* Pods-PocketPal.debug.xcconfig */;
+			baseConfigurationReference = 3C458CB0E0139A43A64E5868 /* Pods-PocketPal.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = PocketPal/PocketPal.entitlements;
@@ -627,7 +639,7 @@
 		};
 		C3E9BD15BE7FFFC73B46FAB7 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 75F1EFA7053A53174C1E72D8 /* Pods-PocketPal-PocketPalTests.debug.xcconfig */;
+			baseConfigurationReference = 283E81A052CCC79F750B37AD /* Pods-PocketPal-PocketPalTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COMBINE_HIDPI_IMAGES = YES;
@@ -644,7 +656,7 @@
 		};
 		D56DAA5528889AE23D2E7D70 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C61BDBD546E2E7218A569184 /* Pods-PocketPal-PocketPalTests.release.xcconfig */;
+			baseConfigurationReference = E38FEBB8D80A35B01FDE0807 /* Pods-PocketPal-PocketPalTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COMBINE_HIDPI_IMAGES = YES;
@@ -661,7 +673,7 @@
 		};
 		EB669C0E5EDA196B7E7E82CD /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4344962EE253EF76F29BDC97 /* Pods-PocketPal.release.xcconfig */;
+			baseConfigurationReference = 947422867E4FF9F38EAF443F /* Pods-PocketPal.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = PocketPal/PocketPal.entitlements;

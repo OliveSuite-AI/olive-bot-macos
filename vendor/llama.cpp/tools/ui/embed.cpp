@@ -27,7 +27,8 @@ static const char * mime_from_ext(const std::string & name) {
     std::string e = name.substr(ext + 1);
     if (e == "html")        return "text/html; charset=utf-8";
     if (e == "css")         return "text/css";
-    if (e == "js")          return "application/javascript";
+    if (e == "js" ||
+        e == "mjs")         return "application/javascript";
     if (e == "json")        return "application/json";
     if (e == "webmanifest") return "application/manifest+json";
     if (e == "svg")         return "image/svg+xml";
@@ -180,32 +181,43 @@ int main(int argc, char ** argv) {
 
     if (n_assets > 0) {
         using match_fn = std::function<bool(const std::string &)>;
-        auto exact = [](const char * name) -> match_fn {
-            return [name](const std::string & base) { return base == name; };
+        auto exact_basename = [](const char * name) -> match_fn {
+            return [name](const std::string & path) { return path_basename(path) == name; };
         };
 
+        // Prebuilt releases can use split SvelteKit entry points and a standalone
+        // service worker. Builds from this source use a single bundle and Workbox.
         struct required_check { const char * label; match_fn match; bool found; };
         required_check checks[] = {
-            { "index.html",           exact("index.html"),           false },
-            { "manifest.webmanifest", exact("manifest.webmanifest"), false },
-            { "sw.js",                exact("sw.js"),                false },
-            { "build.json",           exact("build.json"),           false },
-            { "version.json",         exact("version.json"),         false },
-            { "bundle[hash].js",      [](const std::string & b) {
-                return str_starts_with(b, "bundle")  && str_ends_with(b, ".js");
+            { "index.html",           exact_basename("index.html"),           false },
+            { "manifest.webmanifest", exact_basename("manifest.webmanifest"), false },
+            { "sw.js",                exact_basename("sw.js"),                false },
+            { "build.json",           exact_basename("build.json"),           false },
+            { "version.json",         exact_basename("version.json"),         false },
+            { "bundle or SvelteKit start entry (.js)", [](const std::string & path) {
+                return str_ends_with(path, ".js") &&
+                       (str_starts_with(path_basename(path), "bundle") ||
+                        str_starts_with(path, "_app/immutable/entry/start."));
             }, false },
-            { "bundle[hash].css",     [](const std::string & b) {
-                return str_starts_with(b, "bundle")  && str_ends_with(b, ".css");
+            { "bundle or SvelteKit app entry (.js)", [](const std::string & path) {
+                return str_ends_with(path, ".js") &&
+                       (str_starts_with(path_basename(path), "bundle") ||
+                        str_starts_with(path, "_app/immutable/entry/app."));
             }, false },
-            { "workbox[hash].js",     [](const std::string & b) {
-                return str_starts_with(b, "workbox") && str_ends_with(b, ".js");
+            { "bundle or SvelteKit stylesheet (.css)", [](const std::string & path) {
+                return str_ends_with(path, ".css") &&
+                       (str_starts_with(path_basename(path), "bundle") ||
+                        str_starts_with(path, "_app/immutable/assets/"));
+            }, false },
+            { "workbox[hash].js or service-worker.js", [](const std::string & path) {
+                return path == "service-worker.js" ||
+                       (str_starts_with(path_basename(path), "workbox") && str_ends_with(path, ".js"));
             }, false },
         };
 
         for (const auto & a : assets) {
-            const std::string base = path_basename(a.name);
             for (auto & c : checks) {
-                if (!c.found) { c.found = c.match(base); }
+                if (!c.found) { c.found = c.match(a.name); }
             }
         }
 
