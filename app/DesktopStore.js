@@ -919,8 +919,9 @@ export class DesktopStore {
         if (generation !== this.speechGeneration) return;
         const chunk = chunks[index];
         runInAction(() => { if (generation === this.speechGeneration) { this.speechPhase = 'preparing'; this.speechState = 'preparing'; this.speechCurrentTime = 0; this.speechDuration = 0; this.speechMeter = null; this.speechActivity = false; this.speechSegment = {...(this.speechSegment || {}), index, count: chunks.length}; } });
-        if (typeof platform.synthesizeSpeech === 'function') await platform.synthesizeSpeech(this.ttsUrl, 'omni-odia', chunk, ttsVoice(this.preferences.voice), this.lanEnabled ? this.lanToken : '');
-        else if (audioRuntime?.synthesizeStreamText) { runInAction(() => { if (generation === this.speechGeneration) { this.speechPhase = 'playing'; this.speechState = 'playing'; this.speechActivity = true; } }); await audioRuntime.synthesizeStreamText(this.ttsUrl, 'omni-odia', chunk, ttsVoice(this.preferences.voice)); }
+        const {voice, steps} = this.preferences;
+        if (typeof platform.synthesizeSpeech === 'function') await platform.synthesizeSpeech(this.ttsUrl, 'omni-odia', chunk, ttsVoice(voice), steps, this.lanEnabled ? this.lanToken : '');
+        else if (audioRuntime?.synthesizeStreamText) { runInAction(() => { if (generation === this.speechGeneration) { this.speechPhase = 'playing'; this.speechState = 'playing'; this.speechActivity = true; } }); await audioRuntime.synthesizeStreamText(this.ttsUrl, 'omni-odia', chunk, ttsVoice(voice), steps); }
         else throw new Error('Local audio runtime is unavailable in this build.');
       }
     } finally {

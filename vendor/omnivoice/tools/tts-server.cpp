@@ -102,6 +102,9 @@ int main(int argc, char ** argv) {
     be.synthesize = [ov, &lang](const tts_request & req, const tts_sink & sink, std::string & err) -> int {
         struct ov_tts_params p;
         ov_tts_default_params(&p);
+        if (req.steps) {
+            p.mg_num_step = *req.steps;
+        }
         p.text = req.input.c_str();
         p.lang = lang.c_str();
         if (!req.instructions.empty()) {

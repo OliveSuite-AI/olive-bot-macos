@@ -27,6 +27,7 @@
 #include <cstdio>
 #include <functional>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -37,6 +38,7 @@ struct tts_request {
     std::string instructions;  // OAI instructions, mapped to the ABI instruct field
     std::string format;        // "pcm" (stream) or "wav" (one-shot)
     float       speed;         // OAI speed, parsed then ignored (no time stretch in the ABI)
+    std::optional<int> steps;  // MaskGIT steps. Omit to use the backend default.
 
     // Optional sampling seed. Negative or absent draws a hardware
     // random seed per request, matching the CLI convention; anything
@@ -150,6 +152,17 @@ static bool tts_parse_request(const std::string & body, tts_request & req, std::
 
     yyjson_val * speed = yyjson_obj_get(root, "speed");
     req.speed          = yyjson_is_num(speed) ? (float) yyjson_get_num(speed) : 1.0f;
+
+    yyjson_val * steps = yyjson_obj_get(root, "steps");
+    if (steps) {
+        const uint64_t value = yyjson_get_uint(steps);
+        if (!yyjson_is_int(steps) || value < 1 || value > 100) {
+            err = "'steps' must be an integer from 1 to 100";
+            yyjson_doc_free(doc);
+            return false;
+        }
+        req.steps = static_cast<int>(value);
+    }
 
     yyjson_val * seed = yyjson_obj_get(root, "seed");
     if (seed && !yyjson_is_int(seed)) {

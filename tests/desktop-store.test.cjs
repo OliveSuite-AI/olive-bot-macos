@@ -4,10 +4,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const babel = require('@babel/core');
-function setup({server = false, fetchImpl} = {}) {
+function setup({server = false, fetchImpl, fallbackSpeech = false} = {}) {
   const tables = new Map();
   let sequence = 0, pendingCompletion, modelReleases = 0, stopCalls = 0, whisperStarts = 0, recordingStarts = 0, transcriptionCalls = 0, removeModelCalls = 0, removeModelFailure = null, removeModelGate = null, releaseRemoveModel = null, writeFailure = null, recordingStartGate = null, releaseRecordingStart = null, speechStopGate = null, releaseSpeechStop = null, ttsStopFailure = null, batchFailure = null, writeGate = null, releaseWrite = null, writeStartedResolve = null, writeStarted = Promise.resolve();
   const keepAwakeEvents = [], speechCalls = [], speechCleanupCalls = [], eventHandlers = new Map();
+  const recordSpeech = async (...args) => { speechCalls.push(args); };
   const table = name => {
     if (!tables.has(name)) tables.set(name, []);
     const rows = tables.get(name);
@@ -31,7 +32,12 @@ function setup({server = false, fetchImpl} = {}) {
     pauseSpeech: async () => {},
     resumeSpeech: async () => {},
     stopSpeech: async () => { speechCleanupCalls.push('native'); },
-    synthesizeSpeech: async (...args) => { speechCalls.push(args); },
+    synthesizeSpeech: fallbackSpeech ? undefined : recordSpeech,
+  };
+  const audioRuntime = {
+    stopPcmStream: async () => { speechCleanupCalls.push('pcm'); },
+    stopWavPlayback: async () => { speechCleanupCalls.push('wav'); },
+    synthesizeStreamText: fallbackSpeech ? recordSpeech : undefined,
   };
   let llmStartArgs, llmStartCalls = 0, completionCalls = 0;
   if (server) platform.startLLM = async (...args) => { llmStartCalls++; llmStartArgs = args; return {host: '127.0.0.1', port: 8090}; };
@@ -40,7 +46,7 @@ function setup({server = false, fetchImpl} = {}) {
     addListener(name, handler) { const handlers = eventHandlers.get(name) || []; handlers.push(handler); eventHandlers.set(name, handlers); return {remove: () => eventHandlers.set(name, (eventHandlers.get(name) || []).filter(value => value !== handler))}; }
   };
   const imports = {
-    'react-native': {NativeModules: {DesktopPlatform: platform, LocalAIRuntime: {stopPcmStream: async () => {speechCleanupCalls.push('pcm');}, stopWavPlayback: async () => {speechCleanupCalls.push('wav');}}}, NativeEventEmitter: EventEmitter},
+    'react-native': {NativeModules: {DesktopPlatform: platform, LocalAIRuntime: audioRuntime}, NativeEventEmitter: EventEmitter},
     'mobx': require('mobx'), '@nozbe/watermelondb': {Q: {where: (field, value) => ({field, value}), sortBy: () => ({}), desc: 'desc', asc: 'asc'}},
     'llama.rn': {initLlama: async () => context}, './database': {database},
     '../src/services/tts': {omniVoiceEngine: {configure(){}, loadInto: async () => {}, getVoices: async () => [{id:'auto'}], play: async () => {}}, ttsRuntime: {stop: async () => {speechCleanupCalls.push('tts'); if (speechStopGate) await speechStopGate; if (ttsStopFailure) throw ttsStopFailure;}, release: async () => {}}},
@@ -585,18 +591,27 @@ test('settings and conversations survive a fresh store instance', async () => {
   assert.equal(reopened.preferences.voice, 'female');
   assert.equal(reopened.messages[1].text, 'Hi');
 });
-test('speak maps voice preference without changing language', async () => {
+test('speak passes the saved voice and steps without changing language', async () => {
   const h = setup(); h.store.ttsRunning = true; h.store.ttsUrl = 'http://127.0.0.1:8091';
-  h.store.preferences = {...h.store.preferences, voice: 'female', language: 'or'};
+  await h.store.savePreferences({...h.store.preferences, voice: 'female', language: 'or', steps: 4});
   await h.store.speak('ନମସ୍କାର');
   assert.equal(h.speechCalls.length, 1);
   assert.equal(h.speechCalls[0][1], 'omni-odia');
   assert.equal(h.speechCalls[0][3], 'female, speaker laxmi');
+  assert.equal(h.speechCalls[0][4], 4);
   assert.equal(h.store.preferences.language, 'or');
   h.store.preferences = {...h.store.preferences, voice: 'male', language: 'en'};
   await h.store.speak('Hello');
   assert.equal(h.speechCalls[1][1], 'omni-odia');
   assert.equal(h.speechCalls[1][3], 'male, speaker olive');
+});
+test('speak passes the saved steps to the HTTP fallback', async () => {
+  const h = setup({fallbackSpeech: true});
+  h.store.ttsRunning = true;
+  h.store.ttsUrl = 'http://127.0.0.1:8091';
+  await h.store.savePreferences({...h.store.preferences, steps: 4});
+  await h.store.speak('Hello');
+  assert.deepEqual(h.speechCalls, [['http://127.0.0.1:8091', 'omni-odia', 'Hello', 'male, speaker olive', 4]]);
 });
 test('tracks native speech playback telemetry and keeps chunk transitions active', async () => {
   const h = setup(); await h.store.init();

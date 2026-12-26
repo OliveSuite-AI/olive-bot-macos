@@ -722,13 +722,13 @@ RCT_EXPORT_METHOD(transcribeRecording:(NSString *)path baseURL:(NSString *)baseU
   transcriptionTask.taskDescription = @"PocketPalWhisperTranscription";
   [transcriptionTask resume];
 }
-RCT_EXPORT_METHOD(synthesizeSpeech:(NSString *)baseURL model:(NSString *)model text:(NSString *)text voice:(NSString *)voice token:(NSString *)token resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+RCT_EXPORT_METHOD(synthesizeSpeech:(NSString *)baseURL model:(NSString *)model text:(NSString *)text voice:(NSString *)voice steps:(NSInteger)steps token:(NSString *)token resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
   if (!baseURL.length || !text.length) { reject(@"INVALID_ARGUMENT", @"TTS server URL and text are required", nil); return; }
   NSURL *url = [NSURL URLWithString:[baseURL stringByAppendingString:@"/v1/audio/speech"]];
   if (!url) { reject(@"INVALID_ARGUMENT", @"Invalid TTS server URL", nil); return; }
   // Send both fields while older bundled servers are still in the wild. New
   // servers use OpenAI's instructions field; legacy servers read voice.
-  NSDictionary *body = @{ @"model": model.length ? model : @"omni-odia", @"input": text, @"instructions": voice.length ? voice : @"", @"voice": voice.length ? voice : @"", @"response_format": @"wav" };
+  NSDictionary *body = @{ @"model": model.length ? model : @"omni-odia", @"input": text, @"instructions": voice.length ? voice : @"", @"voice": voice.length ? voice : @"", @"response_format": @"wav", @"steps": @(steps) };
   NSData *json = [NSJSONSerialization dataWithJSONObject:body options:0 error:nil];
   NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url]; request.HTTPMethod = @"POST"; request.HTTPBody = json; [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
   if (token.length) [request setValue:[NSString stringWithFormat:@"Bearer %@", token] forHTTPHeaderField:@"Authorization"];
