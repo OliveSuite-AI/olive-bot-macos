@@ -133,7 +133,7 @@ const createAccessToken = async () => {
   crypto.getRandomValues(bytes);
   return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 };
-export const defaults = {onboarded: false, temperature: 0.7, contextSize: 4096, maxTokens: 512, threads: 0, steps: 10, language: 'auto', voice: 'male', autoSpeak: false, model: '', codec: '', speechModel: '', whisperModel: '', theme: 'system'};
+export const defaults = {onboarded: false, temperature: 0.7, contextSize: 4096, maxTokens: 512, threads: 0, steps: 10, asrEngine: 'whisper', ttsEngine: 'omnivoice', tinyLanguage: 'or', mithiLanguage: 'or', mithiVoice: 'charvi', language: 'auto', voice: 'male', autoSpeak: false, model: '', codec: '', speechModel: '', whisperModel: '', theme: 'system'};
 export class DesktopStore {
   knowledge = {}; rag = null;
   ready = false; error = ''; _route = 'Chat'; routeDirty = false; routeDirtyMessage = ''; routeRequest = ''; busy = ''; busyProgress = null; busyProgressPalId = ''; progressOperation = 0; sending = false; generating = false; speaking = false; recording = false; recordingStarting = false; transcribing = false;
@@ -144,6 +144,7 @@ export class DesktopStore {
   speechPhase = 'idle'; speechState = 'idle'; speechCurrentTime = 0; speechDuration = 0; speechMeter = null; speechActivity = false; speechSegment = null;
   modelMutationQueue = Promise.resolve(); modelMutationInProgress = false; modelMutationPending = 0; pendingModelPreferenceCleanup = new Set();
   speechPauseSupported = typeof platform.pauseSpeech === 'function';
+  speechEnginesInstalled = {}; ttsToken = ''; asrToken = '';
   ttsRunning = false; ttsUrl = ''; llmServerRunning = false; llmServerModel = ''; llmUrl = ''; llmState = 'stopped'; ttsState = 'stopped'; whisperRunning = false; whisperUrl = ''; whisperState = 'stopped'; generationAbort = null;
   lanEnabled = false; lanUrl = ''; lanToken = '';
   esp32State = 'not_configured'; esp32Device = null; esp32Error = ''; esp32Busy = false; esp32Ssid = ''; esp32LastKnownHost = '';
@@ -295,9 +296,9 @@ export class DesktopStore {
         if (downloads.some(d => d.status === 'complete')) this.refreshModels().catch(this.report);
       }));
       this.subscriptions.push(emitter.addListener('ServerStatusChanged', status => {
-        if (status?.whisper === false) runInAction(() => { this.whisperRunning = false; this.whisperUrl = ''; this.whisperState = 'error'; });
+        if (status?.whisper === false) runInAction(() => { this.whisperRunning = false; this.whisperUrl = ''; this.asrToken = ''; this.whisperState = 'error'; });
         if (status?.llm === false) runInAction(() => { this.llmServerRunning = false; this.llmServerModel = ''; this.llmUrl = ''; this.llmState = 'error'; });
-        if (status?.tts === false) runInAction(() => { this.ttsRunning = false; this.ttsUrl = ''; this.ttsState = 'error'; });
+        if (status?.tts === false) runInAction(() => { this.ttsRunning = false; this.ttsUrl = ''; this.ttsToken = ''; this.ttsState = 'error'; });
       }));
       this.subscriptions.push(emitter.addListener('SpeechStateChanged', state => {
         runInAction(() => {
@@ -377,12 +378,27 @@ export class DesktopStore {
       else await database.get('global_settings').create(row => { assign(row); row.createdAt = Date.now(); });
     });
   }
+  async checkSpeechEngines() {
+    const installed = await platform.checkSpeechEngines?.() || {};
+    runInAction(() => { this.speechEnginesInstalled = installed; });
+    return installed;
+  }
+  async selectSpeechEngine(kind, engine) {
+    const key = kind === 'asr' ? 'asrEngine' : 'ttsEngine';
+    await this.withModelMutationLock(() => this._savePreferences({...this.preferences, [key]: engine}));
+  }
   async _savePreferences(next) {
     validateSettings(next);
     if (this.generating || this.busy) throw new Error('Stop the current operation before changing settings');
     if (this.llmServerRunning && next.contextSize !== this.preferences.contextSize) await this.stopLLMServer();
     if (this.context && (next.contextSize !== this.preferences.contextSize || next.threads !== this.preferences.threads)) await this.unloadModel();
-    if (this.whisperRunning && next.whisperModel !== this.preferences.whisperModel) await this.stopWhisper();
+    const listeningChanged = next.asrEngine !== this.preferences.asrEngine ||
+      (next.asrEngine === 'tinyasr' ? next.tinyLanguage !== this.preferences.tinyLanguage : next.whisperModel !== this.preferences.whisperModel);
+    if (listeningChanged && (this.recording || this.recordingStarting || this.transcribing)) {
+      throw new Error('Finish recording or transcription before changing the listening engine');
+    }
+    if (this.whisperRunning && listeningChanged) await this.stopWhisper();
+    if (this.ttsRunning && next.ttsEngine !== this.preferences.ttsEngine) await this.stopTTS();
     await this.stopSpeech();
     if (this.speechLoaded) await ttsRuntime.release();
     this.speechLoaded = false;
@@ -456,6 +472,18 @@ export class DesktopStore {
   async startTTS() {
     if (this.ttsRunning) return;
     await this.withModelMutationLock(() => this.perform('Starting TTS server', async () => {
+      if (this.ttsRunning) return;
+      if (this.preferences.ttsEngine === 'mithi') {
+        runInAction(() => { this.ttsState = 'starting'; });
+        try {
+          const result = await platform.startSpeechEngine('mithi', this.preferences.mithiLanguage);
+          runInAction(() => { this.ttsRunning = true; this.ttsUrl = `http://${result.host}:${result.port}`; this.ttsToken = result.token; this.ttsState = 'ready'; });
+        } catch (error) {
+          runInAction(() => { this.ttsState = 'error'; });
+          throw error;
+        }
+        return;
+      }
       runInAction(() => { this.ttsState = 'downloading'; });
       try {
         const files = omniManifest.source.files;
@@ -494,20 +522,29 @@ export class DesktopStore {
     if (wasTTSRunning) await this.startTTS();
   }
   async stopAI() { await Promise.allSettled([this.stopLLMServer(), this.stopTTS(), this.stopWhisper()]); }
-  async stopTTS() { await this.stopSpeech(); await platform.stopTTS(); runInAction(() => { this.ttsRunning = false; this.ttsUrl = ''; this.ttsState = 'stopped'; }); }
+  async stopTTS() {
+    await this.stopSpeech();
+    if (this.preferences.ttsEngine === 'mithi') await platform.stopSpeechEngine('mithi');
+    else await platform.stopTTS();
+    runInAction(() => { this.ttsRunning = false; this.ttsUrl = ''; this.ttsToken = ''; this.ttsState = 'stopped'; });
+  }
   async startWhisper() {
     if (this.whisperRunning) return;
-    if (typeof platform.startWhisper !== 'function') throw new Error('Whisper server support is unavailable in this build.');
     try {
       const result = await this.withModelMutationLock(async () => {
         if (this.whisperRunning) return null;
+        if (this.preferences.asrEngine === 'tinyasr') {
+          runInAction(() => { this.whisperState = 'starting'; });
+          return this.perform('Starting TinyASR', () => platform.startSpeechEngine('tinyasr', this.preferences.tinyLanguage));
+        }
+        if (typeof platform.startWhisper !== 'function') throw new Error('Whisper server support is unavailable in this build.');
         const modelPath = this.preferences.whisperModel;
         if (!modelPath) throw new Error('Import a converted whisper.cpp .bin model first (suggested filename: ' + WHISPER_MODEL_FILENAME + ').');
         runInAction(() => { this.whisperState = 'starting'; });
         return this.perform('Starting Whisper server', () => platform.startWhisper(modelPath, '127.0.0.1', whisperPort));
       });
       if (!result) return;
-      runInAction(() => { this.whisperRunning = true; this.whisperUrl = 'http://' + result.host + ':' + result.port; this.whisperState = 'ready'; });
+      runInAction(() => { this.whisperRunning = true; this.whisperUrl = 'http://' + result.host + ':' + result.port; this.asrToken = result.token || ''; this.whisperState = 'ready'; });
       return result;
     } catch (error) {
       runInAction(() => { this.whisperState = 'error'; this.whisperRunning = false; this.whisperUrl = ''; });
@@ -517,8 +554,9 @@ export class DesktopStore {
   async stopWhisper() {
     if (this.recording || this.recordingStarting) await this.cancelRecording();
     if (this.transcribing) throw new Error('Wait for the current transcription to finish');
-    if (typeof platform.stopWhisper === 'function') await platform.stopWhisper();
-    runInAction(() => { this.whisperRunning = false; this.whisperUrl = ''; this.whisperState = 'stopped'; });
+    if (this.preferences.asrEngine === 'tinyasr') await platform.stopSpeechEngine('tinyasr');
+    else if (typeof platform.stopWhisper === 'function') await platform.stopWhisper();
+    runInAction(() => { this.whisperRunning = false; this.whisperUrl = ''; this.asrToken = ''; this.whisperState = 'stopped'; });
   }
   async startRecording() {
     if (this.recording || this.recordingStarting || this.transcribing) return;
@@ -547,7 +585,13 @@ export class DesktopStore {
     if (this.busy) throw new Error('Wait for ' + this.busy.toLowerCase() + ' to finish');
     runInAction(() => { this.recording = false; this.transcribing = true; });
     try {
-      const result = await this.perform('Transcribing audio', () => whisperService.stopAndTranscribe(this.whisperUrl || WHISPER_URL, this.preferences.language || 'auto'));
+      const result = await this.perform('Transcribing audio', async () => {
+        if (this.preferences.asrEngine === 'tinyasr') {
+          const recording = await platform.stopRecording();
+          return platform.transcribeTinyASR(recording.path, this.whisperUrl, this.preferences.tinyLanguage, this.asrToken);
+        }
+        return whisperService.stopAndTranscribe(this.whisperUrl || WHISPER_URL, this.preferences.language || 'auto');
+      });
       return result?.text?.trim() || '';
     } finally {
       runInAction(() => { this.transcribing = false; });
@@ -919,6 +963,20 @@ export class DesktopStore {
         if (generation !== this.speechGeneration) return;
         const chunk = chunks[index];
         runInAction(() => { if (generation === this.speechGeneration) { this.speechPhase = 'preparing'; this.speechState = 'preparing'; this.speechCurrentTime = 0; this.speechDuration = 0; this.speechMeter = null; this.speechActivity = false; this.speechSegment = {...(this.speechSegment || {}), index, count: chunks.length}; } });
+        if (this.preferences.ttsEngine === 'mithi') {
+          const payload = {input: chunk, language: this.preferences.mithiLanguage, voice: this.preferences.mithiVoice, response_format: 'wav'};
+          if (typeof platform.synthesizeSpeechRequest === 'function') await platform.synthesizeSpeechRequest(this.ttsUrl, payload, this.ttsToken);
+          else if (audioRuntime?.synthesizeStreamRequest) {
+            runInAction(() => {
+              this.speechPhase = 'playing';
+              this.speechState = 'playing';
+              this.speechActivity = true;
+            });
+            await audioRuntime.synthesizeStreamRequest(this.ttsUrl, payload, this.ttsToken);
+          }
+          else throw new Error('Mithi playback is unavailable in this build.');
+          continue;
+        }
         const {voice, steps} = this.preferences;
         if (typeof platform.synthesizeSpeech === 'function') await platform.synthesizeSpeech(this.ttsUrl, 'omni-odia', chunk, ttsVoice(voice), steps, this.lanEnabled ? this.lanToken : '');
         else if (audioRuntime?.synthesizeStreamText) { runInAction(() => { if (generation === this.speechGeneration) { this.speechPhase = 'playing'; this.speechState = 'playing'; this.speechActivity = true; } }); await audioRuntime.synthesizeStreamText(this.ttsUrl, 'omni-odia', chunk, ttsVoice(voice), steps); }
