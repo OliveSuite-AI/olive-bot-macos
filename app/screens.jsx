@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {View, Switch} from 'react-native';
 import {observer} from 'mobx-react-lite';
 import {store, platform} from './DesktopStore';
+import {mithiLanguages} from './policy.cjs';
 import {useTheme, Copy, Button as BaseButton, Field, Panel, Page, Columns, Status, ProgressBar, Disclosure, Confirm, OliveMark, layout, fonts, prettyName, size, palThemes, palColors, foregroundFor, mutedForegroundFor, palTheme} from './ui';
 
 const Button = props => <BaseButton onError={store.report} {...props}/>;
@@ -78,6 +79,16 @@ export const StudyPal = observer(() => {
   </Page>;
 });
 
+const SpeechEngineSetup = observer(({engine}) => {
+  const [showSetup, setShowSetup] = useState(false);
+  useEffect(() => { store.checkSpeechEngines().catch(store.report); }, [engine]);
+  return <View style={{gap: 8}}>
+    <Copy muted>{store.speechEnginesInstalled[engine] ? 'Installed on this Mac' : 'Optional engine needs setup'}</Copy>
+    <View style={layout.row}><Button quiet onPress={() => setShowSetup(!showSetup)}>Setup command</Button><Button quiet onPress={store.checkSpeechEngines}>Check installation</Button></View>
+    {showSetup && <Copy selectable mono>bash scripts/speech/setup.sh {engine}</Copy>}
+  </View>;
+});
+
 export const Models = observer(() => {
   const c = useTheme(); const [url, setUrl] = useState(''); const [name, setName] = useState('model.gguf'); const [confirm, setConfirm] = useState(null); const [ssid, setSsid] = useState(store.esp32Ssid); const [password, setPassword] = useState(''); const [search, setSearch] = useState(''); const [reveal, setReveal] = useState(false);
   const running = store.llmServerRunning || store.ttsRunning || store.whisperRunning;
@@ -86,8 +97,8 @@ export const Models = observer(() => {
   const filteredModels = store.models.filter(model => prettyName(model.name).toLowerCase().includes(search.toLowerCase()));
   const setupStatus = store.busy ? `Working · ${store.busy}` : store.error ? 'Something needs your attention' : '';
   return <Page title="Intelligence, at home." subtitle="Everything your Mac needs to think, listen, and speak." action={<Button primary disabled={busy()} onPress={running ? store.stopAI : store.startAI}>{running ? 'Stop local AI' : 'Start local AI'}</Button>}>
-    <Columns><Panel tint style={{flex: 1.3, gap: 22}}><View style={layout.spread}><View style={{gap: 5, flex: 1}}><Copy title>Your private AI workspace</Copy><Copy muted>Download once. Make yourself at home.</Copy></View><OliveMark small/></View><Copy style={{fontFamily: fonts.editorial, fontSize: 28, lineHeight: 35}}>Small models.{'\n'}Room for big ideas.</Copy><Copy muted>Start local AI prepares TinyOlive for chat and OmniVoice for speech. After setup, both work without internet.</Copy><Button quiet onPress={() => store.navigate('Chat')}>Open a conversation ↗</Button></Panel>
-      <Panel style={{flex: 1}}><Copy title>On this Mac</Copy>{[['Chat', store.llmState, chatModel ? prettyName(chatModel) : 'TinyOlive · 0.8B'], ['Speech', store.ttsState, 'OmniVoice · Odia'], ['Listening', store.whisperState, store.preferences.whisperModel ? prettyName(store.preferences.whisperModel) : 'Whisper · model needed']].map(([title, state, detail]) => <View key={title} style={{paddingBottom: 12, borderBottomWidth: 1, borderColor: c.border, gap: 5}}><View style={layout.spread}><Copy>{title}</Copy><Status state={state}/></View><Copy muted numberOfLines={2} style={{fontSize: 11}}>{detail}</Copy></View>)}</Panel></Columns>
+    <Columns><Panel tint style={{flex: 1.3, gap: 22}}><View style={layout.spread}><View style={{gap: 5, flex: 1}}><Copy title>Your private AI workspace</Copy><Copy muted>Download once. Make yourself at home.</Copy></View><OliveMark small/></View><Copy style={{fontFamily: fonts.editorial, fontSize: 28, lineHeight: 35}}>Small models.{'\n'}Room for big ideas.</Copy><Copy muted>Start local AI prepares TinyOlive for chat and your selected speech engine. After setup, both work without internet.</Copy><Button quiet onPress={() => store.navigate('Chat')}>Open a conversation ↗</Button></Panel>
+      <Panel style={{flex: 1}}><Copy title>On this Mac</Copy>{[['Chat', store.llmState, chatModel ? prettyName(chatModel) : 'TinyOlive · 0.8B'], ['Speech', store.ttsState, store.preferences.ttsEngine === 'mithi' ? 'Mithi v1 Flash' : 'OmniVoice'], ['Listening', store.whisperState, store.preferences.asrEngine === 'tinyasr' ? 'TinyASR' : store.preferences.whisperModel ? prettyName(store.preferences.whisperModel) : 'Whisper · model needed']].map(([title, state, detail]) => <View key={title} style={{paddingBottom: 12, borderBottomWidth: 1, borderColor: c.border, gap: 5}}><View style={layout.spread}><Copy>{title}</Copy><Status state={state}/></View><Copy muted numberOfLines={2} style={{fontSize: 11}}>{detail}</Copy></View>)}</Panel></Columns>
     {!!setupStatus && <Panel tint accessibilityLiveRegion="polite" style={{gap: 10, borderColor: store.error ? c.error : c.border}}><View style={layout.spread}><View style={layout.fill}><Copy title>{setupStatus}</Copy><Copy muted>{store.error || 'Olive is preparing your local services. You can keep this window open.'}</Copy></View><Status state={store.error ? 'error' : 'starting'} label={store.error ? 'Error' : 'In progress'}/></View>{store.busy && <ProgressBar indeterminate status="starting" accessibilityLabel={store.busy} accessibilityValue={{text: store.busy}}/>}</Panel>}
     <View style={layout.spread}><View><Copy title>Model library</Copy><Copy muted>Local files, ready for your next conversation.</Copy></View><Button disabled={busy()} onPress={store.importModel}>+ Import model</Button></View>
     {!!store.models.length && <Field label="Find a model" value={search} onChangeText={setSearch} placeholder="Search your local files…"/>}
@@ -104,10 +115,20 @@ export const Models = observer(() => {
       </Panel>)}
     </Disclosure>
     <Disclosure title="Listening & speech" subtitle="Dictate a thought. Hear an answer in your language.">
-      <View style={layout.spread}><Copy title>Whisper listening</Copy><Status state={store.whisperState}/></View><Copy muted>Import a converted whisper.cpp GGML .bin file. Your microphone audio is transcribed locally. Conversion instructions are in WHISPER.md.</Copy>
-      <View style={layout.row}><Button disabled={busy()} onPress={store.importWhisperModel}>Import Whisper .bin</Button><Button primary disabled={busy() || !store.preferences.whisperModel} onPress={store.whisperRunning ? store.stopWhisper : store.startWhisper}>{store.whisperRunning ? 'Stop listening server' : 'Start listening server'}</Button></View>
-      {!!store.preferences.whisperModel && <Copy muted>{prettyName(store.preferences.whisperModel)}</Copy>}
-      <View style={layout.spread}><Copy title>OmniVoice speech</Copy><Status state={store.ttsState}/></View><View style={layout.row}><Button disabled={busy()} onPress={store.ttsRunning ? store.stopTTS : store.startTTS}>{store.ttsRunning ? 'Stop speech server' : 'Start speech server'}</Button><Button quiet onPress={() => {store.route = 'Settings';}}>Voice preferences ↗</Button></View>
+      <View style={layout.spread}><Copy title>Listening engine</Copy><Status state={store.whisperState}/></View>
+      <View style={layout.row}>{[['whisper', 'Whisper'], ['tinyasr', 'TinyASR']].map(([id, title]) => <Button key={id} disabled={busy()} selected={store.preferences.asrEngine === id} onPress={() => store.selectSpeechEngine('asr', id)}>{title}</Button>)}</View>
+      {store.preferences.asrEngine === 'tinyasr' ? <View>
+        <SpeechEngineSetup engine="tinyasr"/>
+        <View style={layout.row}>{['or', 'en', 'hi'].map(language => <Button key={language} disabled={busy()} selected={store.preferences.tinyLanguage === language} onPress={() => store.savePreferences({...store.preferences, tinyLanguage: language})}>{mithiLanguages[language]}</Button>)}</View>
+      </View> : <View>
+        <Button disabled={busy()} onPress={store.importWhisperModel}>Import Whisper .bin</Button>
+        {!!store.preferences.whisperModel && <Copy muted>{prettyName(store.preferences.whisperModel)}</Copy>}
+      </View>}
+      <Button disabled={busy() || (!store.whisperRunning && (store.preferences.asrEngine === 'tinyasr' ? !store.speechEnginesInstalled.tinyasr : !store.preferences.whisperModel))} onPress={store.whisperRunning ? store.stopWhisper : store.startWhisper}>{store.whisperRunning ? 'Stop listening server' : 'Start listening server'}</Button>
+      <View style={layout.spread}><Copy title>Speech engine</Copy><Status state={store.ttsState}/></View>
+      <View style={layout.row}>{[['omnivoice', 'OmniVoice'], ['mithi', 'Mithi v1 Flash']].map(([id, title]) => <Button key={id} disabled={busy()} selected={store.preferences.ttsEngine === id} onPress={() => store.selectSpeechEngine('tts', id)}>{title}</Button>)}</View>
+      {store.preferences.ttsEngine === 'mithi' && <SpeechEngineSetup engine="mithi"/>}
+      <View style={layout.row}><Button disabled={busy() || (!store.ttsRunning && store.preferences.ttsEngine === 'mithi' && !store.speechEnginesInstalled.mithi)} onPress={store.ttsRunning ? store.stopTTS : store.startTTS}>{store.ttsRunning ? 'Stop speech server' : 'Start speech server'}</Button><Button quiet onPress={() => {store.route = 'Settings';}}>Voice preferences ↗</Button></View>
     </Disclosure>
     <Disclosure title="Devices & local network" subtitle="Connect an ESP32 companion to your local AI.">
       <Toggle title="Advertise on LAN" detail="Make the local chat service reachable on your network." value={store.lanEnabled} disabled={busy()} onChange={value => store.setLanEnabled(value).catch(store.report)}/>
@@ -173,6 +194,13 @@ export const Pals = observer(() => {
   </Page>;
 });
 
+const savedVoiceSamples = {
+  or: 'ନମସ୍କାର, ଆପଣ କେମିତି ଅଛନ୍ତି?', en: 'Hello, welcome to Olive on your Mac.',
+  hi: 'नमस्ते, आप कैसे हैं?', bn: 'নমস্কার, আপনি কেমন আছেন?', gu: 'નમસ્તે, તમે કેમ છો?',
+  kn: 'ನಮಸ್ಕಾರ, ನೀವು ಹೇಗಿದ್ದೀರಿ?', ml: 'നമസ്കാരം, സുഖമാണോ?', mr: 'नमस्कार, तुम्ही कसे आहात?',
+  pa: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?', ta: 'வணக்கம், எப்படி இருக்கிறீர்கள்?', te: 'నమస్కారం, మీరు ఎలా ఉన్నారు?',
+};
+
 export const Settings = observer(() => {
   const c = useTheme(); const [draft, setDraft] = useState({...store.preferences}); const baseline = useRef({...store.preferences}); const [saved, setSaved] = useState(false);
   const set = (key, value) => {setDraft(prev => ({...prev, [key]: value})); setSaved(false);};
@@ -183,9 +211,9 @@ export const Settings = observer(() => {
     {dirty && <Copy style={{color: c.warning}}>You have unsaved changes. Save before leaving this page.</Copy>}{saved && <Copy accessibilityRole="alert" style={{color: c.success}}>Preferences saved on this Mac.</Copy>}
     <Panel><Copy title>Appearance</Copy><Copy muted>Follow your Mac, or choose the light you work best in.</Copy><View style={layout.row}>{[['system', 'Follow system'], ['light', 'Parchment'], ['dark', 'After hours']].map(([value, label]) => <Button key={value} selected={draft.theme === value} onPress={() => set('theme', value)}>{label}</Button>)}</View></Panel>
     <Columns><Panel style={{flex: 1}}><Copy title>Conversation</Copy><Copy muted>Inference changes apply when you next load a model.</Copy>{[['temperature', 'Temperature (0–2)'], ['contextSize', 'Context size (512–32768)'], ['maxTokens', 'Response token limit'], ['threads', 'CPU threads (0 = automatic)']].map(([key, label]) => <Field key={key} label={label} value={draft[key]} onChangeText={value => set(key, value)}/>)}</Panel>
-      <Panel style={{flex: 1}}><Copy title>Your voice</Copy><Copy muted>Choose the speaker and language for local read-aloud.</Copy><View style={layout.row}>{[['male', 'Male · Olive'], ['female', 'Female · Laxmi']].map(([value, label]) => <Button key={value} selected={draft.voice === value} onPress={() => set('voice', value)}>{label}</Button>)}</View><View style={layout.row}>{[['auto', 'Automatic'], ['en', 'English'], ['or', 'Odia']].map(([value, label]) => <Button key={value} selected={draft.language === value} onPress={() => set('language', value)}>{label}</Button>)}</View>
-        <Toggle title="Read replies aloud" detail="Hear each completed response automatically." value={draft.autoSpeak} onChange={value => set('autoSpeak', value)}/><Field label="Speech steps (1–100)" value={draft.steps} onChangeText={value => set('steps', value)}/><Copy muted>More steps can improve speech quality, with a longer wait.</Copy>
-        <View style={layout.row}><Button disabled={busy() || store.speaking} onPress={() => store.speak(store.preferences.language === 'or' ? 'ନମସ୍କାର, ଆପଣ କେମିତି ଅଛନ୍ତି?' : 'Hello, welcome to Olive on your Mac.')}>Test saved voice</Button>{store.speaking && <Button onPress={store.stopSpeech}>Stop speech</Button>}</View>
+      <Panel style={{flex: 1}}><Copy title>Your voice</Copy><Copy muted>Choose the speaker and language for local read-aloud.</Copy>{draft.ttsEngine === 'mithi' ? <View><View style={layout.row}>{[['satvik', 'Satvik'], ['charvi', 'Charvi']].map(([id, label]) => <Button key={id} selected={draft.mithiVoice === id} onPress={() => set('mithiVoice', id)}>{label}</Button>)}</View><View style={{...layout.row, flexWrap: 'wrap'}}>{Object.entries(mithiLanguages).map(([id, label]) => <Button key={id} selected={draft.mithiLanguage === id} onPress={() => set('mithiLanguage', id)}>{label}</Button>)}</View></View> : <View style={layout.row}>{[['male', 'Male · Olive'], ['female', 'Female · Laxmi']].map(([value, label]) => <Button key={value} selected={draft.voice === value} onPress={() => set('voice', value)}>{label}</Button>)}</View>}<View style={layout.row}>{[['auto', 'Automatic'], ['en', 'English'], ['or', 'Odia']].map(([value, label]) => <Button key={value} selected={draft.language === value} onPress={() => set('language', value)}>{label}</Button>)}</View>
+        <Toggle title="Read replies aloud" detail="Hear each completed response automatically." value={draft.autoSpeak} onChange={value => set('autoSpeak', value)}/>{draft.ttsEngine === 'omnivoice' && <View><Field label="Speech steps (1–100)" value={draft.steps} onChangeText={value => set('steps', value)}/><Copy muted>More steps can improve speech quality, with a longer wait.</Copy></View>}
+        <View style={layout.row}><Button disabled={busy() || store.speaking} onPress={() => store.speak(savedVoiceSamples[store.preferences.ttsEngine === 'mithi' ? store.preferences.mithiLanguage : store.preferences.language] || savedVoiceSamples.en)}>Test saved voice</Button>{store.speaking && <Button onPress={store.stopSpeech}>Stop speech</Button>}</View>
       </Panel></Columns>
     <Disclosure title="Speech model files" subtitle="Choose the OmniVoice model and its audio codec.">
       {['speechModel', 'codec'].map(key => <View key={key} style={{gap: 10}}><Copy title>{key === 'codec' ? 'Audio codec' : 'OmniVoice model'}</Copy><Button selected={!draft[key]} onPress={() => set(key, '')}>None</Button>{store.models.map(model => <Button key={model.path} selected={draft[key] === model.path} onPress={() => set(key, model.path)}>{prettyName(model.name)}</Button>)}</View>)}

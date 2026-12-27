@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const babel = require('@babel/core');
-function setup({server = false, fetchImpl, fallbackSpeech = false} = {}) {
+function setup({server = false, fetchImpl, fallbackSpeech = false, extraSpeech = false} = {}) {
   const tables = new Map();
   let sequence = 0, pendingCompletion, modelReleases = 0, stopCalls = 0, whisperStarts = 0, recordingStarts = 0, transcriptionCalls = 0, removeModelCalls = 0, removeModelFailure = null, removeModelGate = null, releaseRemoveModel = null, writeFailure = null, recordingStartGate = null, releaseRecordingStart = null, speechStopGate = null, releaseSpeechStop = null, ttsStopFailure = null, batchFailure = null, writeGate = null, releaseWrite = null, writeStartedResolve = null, writeStarted = Promise.resolve();
   const keepAwakeEvents = [], speechCalls = [], speechCleanupCalls = [], eventHandlers = new Map();
@@ -39,6 +39,17 @@ function setup({server = false, fetchImpl, fallbackSpeech = false} = {}) {
     stopWavPlayback: async () => { speechCleanupCalls.push('wav'); },
     synthesizeStreamText: fallbackSpeech ? recordSpeech : undefined,
   };
+  if (extraSpeech) {
+    platform.startSpeechEngine = async (engine, language) => {
+      speechCalls.push([engine, language]);
+      return {host: '127.0.0.1', port: 31000, token: 'session-token'};
+    };
+    platform.stopSpeechEngine = async engine => { speechCalls.push(['stop', engine]); };
+    platform.stopRecording = async () => ({path: '/test/recording.wav'});
+    platform.transcribeTinyASR = async (...args) => { speechCalls.push(args); return {text: 'ନମସ୍କାର'}; };
+    if (!fallbackSpeech) platform.synthesizeSpeechRequest = recordSpeech;
+    else audioRuntime.synthesizeStreamRequest = recordSpeech;
+  }
   let llmStartArgs, llmStartCalls = 0, completionCalls = 0;
   if (server) platform.startLLM = async (...args) => { llmStartCalls++; llmStartArgs = args; return {host: '127.0.0.1', port: 8090}; };
   const context = {release: async () => {modelReleases++;}, stopCompletion: async () => {stopCalls++; pendingCompletion?.resolve({text: 'Partial reply'});}, completion: (params, onToken) => { completionCalls++; return new Promise(resolve => {pendingCompletion = {resolve, onToken, params};}); }};
@@ -613,6 +624,32 @@ test('speak passes the saved steps to the HTTP fallback', async () => {
   await h.store.speak('Hello');
   assert.deepEqual(h.speechCalls, [['http://127.0.0.1:8091', 'omni-odia', 'Hello', 'male, speaker olive', 4]]);
 });
+test('TinyASR receives the saved Odia language and its own credentials', async () => {
+  const h = setup({extraSpeech: true});
+  await h.store.selectSpeechEngine('asr', 'tinyasr');
+  await h.store.startRecording();
+  assert.equal(await h.store.stopRecording(), 'ନମସ୍କାର');
+  assert.deepEqual(h.speechCalls, [
+    ['tinyasr', 'or'],
+    ['/test/recording.wav', 'http://127.0.0.1:31000', 'or', 'session-token'],
+  ]);
+  await h.store.selectSpeechEngine('asr', 'whisper');
+  assert.deepEqual(h.speechCalls.at(-1), ['stop', 'tinyasr']);
+});
+
+test('Mithi uses its own voice payload through either HTTP playback bridge', async () => {
+  for (const fallbackSpeech of [false, true]) {
+    const h = setup({extraSpeech: true, fallbackSpeech});
+    await h.store.selectSpeechEngine('tts', 'mithi');
+    await h.store.savePreferences({...h.store.preferences, mithiVoice: 'satvik', steps: 4});
+    await h.store.speak('ନମସ୍କାର');
+    assert.deepEqual(JSON.parse(JSON.stringify(h.speechCalls)), [
+      ['mithi', 'or'],
+      ['http://127.0.0.1:31000', {input: 'ନମସ୍କାର', language: 'or', voice: 'satvik', response_format: 'wav'}, 'session-token'],
+    ]);
+  }
+});
+
 test('tracks native speech playback telemetry and keeps chunk transitions active', async () => {
   const h = setup(); await h.store.init();
   h.emit('SpeechStateChanged', {phase: 'playing', state: 'playing', currentTime: 12, duration: 45, meter: -18, activity: true, segment: {duration: 45, fullResponseDurationAvailable: false}});

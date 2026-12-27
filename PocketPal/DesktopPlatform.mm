@@ -90,6 +90,9 @@ static NSString *sha256File(NSString *path) {
 @property id activity;
 @property BOOL listening;
 @property NSTask *ttsProcess;
+@property NSMutableDictionary<NSString *, NSTask *> *extraSpeechTasks;
+@property NSMutableDictionary<NSString *, NSPipe *> *extraSpeechControl;
+@property NSMutableDictionary<NSString *, RCTPromiseRejectBlock> *extraSpeechStarts;
 @property NSTask *llmProcess;
 @property NSTask *gatewayProcess;
 @property NSTask *avatarProcess;
@@ -138,6 +141,9 @@ RCT_EXPORT_MODULE(DesktopPlatform)
     }
     _tasks = [NSMutableDictionary new];
     _whisperStartLockFD = -1;
+    _extraSpeechTasks = [NSMutableDictionary new];
+    _extraSpeechControl = [NSMutableDictionary new];
+    _extraSpeechStarts = [NSMutableDictionary new];
     _llmLifecycleQueue = dispatch_queue_create("com.olivevoice.pocketpal.llm-lifecycle", DISPATCH_QUEUE_SERIAL);
     NSURLSessionConfiguration *config = NSURLSessionConfiguration.defaultSessionConfiguration;
     config.timeoutIntervalForRequest = 60;
@@ -290,6 +296,115 @@ RCT_EXPORT_METHOD(downloadAction:(NSString *)key action:(NSString *)action resol
     if ([action isEqual:@"retry"]) [NSFileManager.defaultManager removeItemAtPath:[self resumePath:key] error:nil];
     [self launchDownload:key]; resolve(nil);
   } else { reject(@"INVALID_STATE", @"This action is not available for this download", nil); }
+}
+- (NSString *)extraSpeechDirectory:(NSString *)engine {
+  if (![engine isEqualToString:@"mithi"] && ![engine isEqualToString:@"tinyasr"]) return nil;
+  return [[self.root stringByAppendingPathComponent:@"speech-engines"]
+      stringByAppendingPathComponent:[engine stringByAppendingString:@"-v1"]];
+}
+- (BOOL)extraSpeechInstalled:(NSString *)engine {
+  NSString *directory = [self extraSpeechDirectory:engine];
+  return directory && [NSFileManager.defaultManager fileExistsAtPath:[directory stringByAppendingPathComponent:@"ready-v1"]] &&
+      [NSFileManager.defaultManager isExecutableFileAtPath:[directory stringByAppendingPathComponent:@"python"]] &&
+      [NSFileManager.defaultManager isReadableFileAtPath:[directory stringByAppendingPathComponent:@"server.py"]];
+}
+RCT_EXPORT_METHOD(checkSpeechEngines:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  resolve(@{@"mithi": @([self extraSpeechInstalled:@"mithi"]), @"tinyasr": @([self extraSpeechInstalled:@"tinyasr"])});
+}
+- (void)stopExtraSpeech:(NSString *)engine {
+  NSTask *task = self.extraSpeechTasks[engine];
+  if (!task) return;
+  [self.extraSpeechTasks removeObjectForKey:engine];
+  ((NSPipe *)task.standardOutput).fileHandleForReading.readabilityHandler = nil;
+  [self.extraSpeechControl[engine].fileHandleForWriting closeFile];
+  [self.extraSpeechControl removeObjectForKey:engine];
+  RCTPromiseRejectBlock reject = self.extraSpeechStarts[engine];
+  [self.extraSpeechStarts removeObjectForKey:engine];
+  if (reject) reject(@"CANCELLED", @"Speech engine startup cancelled", nil);
+  if (task.isRunning) [task terminate];
+}
+RCT_EXPORT_METHOD(stopSpeechEngine:(NSString *)engine resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  [self stopExtraSpeech:engine];
+  resolve(nil);
+}
+RCT_EXPORT_METHOD(startSpeechEngine:(NSString *)engine language:(NSString *)language resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  if (![self extraSpeechInstalled:engine]) {
+    reject(@"ENGINE_MISSING", @"Install the optional speech engine and check its installation in Local AI.", nil);
+    return;
+  }
+  BOOL mithi = [engine isEqualToString:@"mithi"];
+  if (!mithi && ![@[@"or", @"en", @"hi"] containsObject:language ?: @""]) {
+    reject(@"INVALID_LANGUAGE", @"Select Odia, English, or Hindi for TinyASR.", nil);
+    return;
+  }
+  [self stopExtraSpeech:engine];
+  if (mithi) [self stopTTSProcess]; else [self stopWhisperProcess];
+  NSString *directory = [self extraSpeechDirectory:engine];
+  NSString *token = NSUUID.UUID.UUIDString;
+  NSPipe *control = [NSPipe pipe];
+  fcntl(control.fileHandleForWriting.fileDescriptor, F_SETFD, FD_CLOEXEC);
+  NSPipe *output = [NSPipe pipe];
+  NSTask *task = [NSTask new];
+  task.executableURL = [NSURL fileURLWithPath:[directory stringByAppendingPathComponent:@"python"]];
+  task.arguments = @[@"-I", [directory stringByAppendingPathComponent:@"server.py"], engine,
+                     @"--language", mithi ? @"or" : language, @"--parent-stdin"];
+  NSMutableDictionary *environment = [NSProcessInfo.processInfo.environment mutableCopy];
+  environment[@"OLIVE_SPEECH_TOKEN"] = token;
+  task.environment = environment;
+  task.standardInput = control;
+  task.standardOutput = output;
+  task.standardError = [NSFileHandle fileHandleWithNullDevice];
+  self.extraSpeechTasks[engine] = task;
+  self.extraSpeechControl[engine] = control;
+  self.extraSpeechStarts[engine] = [reject copy];
+  __weak DesktopPlatform *weakSelf = self;
+  task.terminationHandler = ^(NSTask *finished) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+      DesktopPlatform *owner = weakSelf;
+      if (owner.extraSpeechTasks[engine] != finished) return;
+      RCTPromiseRejectBlock failed = owner.extraSpeechStarts[engine];
+      [owner.extraSpeechStarts removeObjectForKey:engine];
+      [owner stopExtraSpeech:engine];
+      if (failed) failed(@"SERVER_STOPPED", @"Speech engine stopped before startup completed. Run its setup check.", nil);
+      if (owner.listening) [owner sendEventWithName:@"ServerStatusChanged" body:@{ (mithi ? @"tts" : @"whisper"): @NO }];
+    });
+  };
+  NSMutableData *ready = [NSMutableData data];
+  output.fileHandleForReading.readabilityHandler = ^(NSFileHandle *handle) {
+    NSData *data = handle.availableData;
+    if (!data.length) { handle.readabilityHandler = nil; return; }
+    [ready appendData:data];
+    const char *newline = (const char *)memchr(ready.bytes, '\n', ready.length);
+    if (!newline && ready.length <= 8192) return;
+    handle.readabilityHandler = nil;
+    if (!newline || ready.length > 8192) return;
+    NSData *line = [ready subdataWithRange:NSMakeRange(0, newline - (const char *)ready.bytes)];
+    id payload = [NSJSONSerialization JSONObjectWithData:line options:0 error:nil];
+    if (![payload isKindOfClass:NSDictionary.class] || ![payload[@"engine"] isEqual:engine] ||
+        ![payload[@"protocol"] isEqual:@1] || ![payload[@"status"] isEqual:@"ok"]) return;
+    NSInteger port = [payload[@"port"] isKindOfClass:NSNumber.class] ? [payload[@"port"] integerValue] : 0;
+    if (port < 1 || port > 65535) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+      DesktopPlatform *owner = weakSelf;
+      if (owner.extraSpeechTasks[engine] != task || !owner.extraSpeechStarts[engine]) return;
+      [owner.extraSpeechStarts removeObjectForKey:engine];
+      resolve(@{@"host": @"127.0.0.1", @"port": @(port), @"token": token});
+    });
+  };
+  NSError *launchError;
+  if (![task launchAndReturnError:&launchError]) {
+    [self.extraSpeechStarts removeObjectForKey:engine];
+    [self stopExtraSpeech:engine];
+    reject(@"SERVER_START_FAILED", launchError.localizedDescription, launchError);
+    return;
+  }
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(voiceServerStartupTimeout * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+    DesktopPlatform *owner = weakSelf;
+    if (owner.extraSpeechTasks[engine] != task || !owner.extraSpeechStarts[engine]) return;
+    [owner.extraSpeechStarts removeObjectForKey:engine];
+    [owner stopExtraSpeech:engine];
+    reject(@"SERVER_UNHEALTHY", @"Speech engine startup timed out.", nil);
+  });
 }
 RCT_EXPORT_METHOD(startTTS:(NSString *)modelPath codecPath:(NSString *)codecPath host:(NSString *)host port:(nonnull NSNumber *)port resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
   if (!modelPath.length || !codecPath.length) { reject(@"INVALID_ARGUMENT", @"TTS model and codec are required", nil); return; }
@@ -648,6 +763,12 @@ RCT_EXPORT_METHOD(cancelRecording:(RCTPromiseResolveBlock)resolve rejecter:(RCTP
   resolve(nil);
 }
 RCT_EXPORT_METHOD(transcribeRecording:(NSString *)path baseURL:(NSString *)baseURL language:(NSString *)language resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  [self transcribeLocalRecording:path baseURL:baseURL language:language tiny:NO token:@"" resolve:resolve reject:reject];
+}
+RCT_EXPORT_METHOD(transcribeTinyASR:(NSString *)path baseURL:(NSString *)baseURL language:(NSString *)language token:(NSString *)token resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  [self transcribeLocalRecording:path baseURL:baseURL language:language tiny:YES token:token resolve:resolve reject:reject];
+}
+- (void)transcribeLocalRecording:(NSString *)path baseURL:(NSString *)baseURL language:(NSString *)language tiny:(BOOL)tiny token:(NSString *)token resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
   NSString *temporaryDirectory = [NSTemporaryDirectory() stringByStandardizingPath];
   NSString *standardPath = path.stringByStandardizingPath;
   NSString *temporaryPrefix = [temporaryDirectory stringByAppendingString:@"/"];
@@ -667,7 +788,7 @@ RCT_EXPORT_METHOD(transcribeRecording:(NSString *)path baseURL:(NSString *)baseU
   NSURL *url = [NSURL URLWithString:[trimmedBaseURL stringByAppendingString:@"/inference"]];
   if (!isLoopbackURL(url)) {
     [NSFileManager.defaultManager removeItemAtPath:ownedPath error:nil];
-    reject(@"INVALID_ARGUMENT", @"Whisper transcription must use the local server", nil);
+    reject(@"INVALID_ARGUMENT", @"Transcription must use the local server", nil);
     return;
   }
   NSError *readError = nil;
@@ -685,13 +806,14 @@ RCT_EXPORT_METHOD(transcribeRecording:(NSString *)path baseURL:(NSString *)baseU
   appendMultipartField(body, boundary, @"no_timestamps", @"true");
   NSString *requestedLanguage = language.lowercaseString;
   // Upstream whisper.cpp has no Odia language id, so this model must use auto detection.
-  if (language.length && ![requestedLanguage isEqual:@"auto"] && ![requestedLanguage isEqual:@"or"]) appendMultipartField(body, boundary, @"language", language);
+  if (tiny || (language.length && ![requestedLanguage isEqual:@"auto"] && ![requestedLanguage isEqual:@"or"])) appendMultipartField(body, boundary, @"language", language);
   NSString *end = [NSString stringWithFormat:@"--%@--\r\n", boundary];
   [body appendData:[end dataUsingEncoding:NSUTF8StringEncoding]];
   NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
   request.HTTPMethod = @"POST";
   request.HTTPBody = body;
   request.timeoutInterval = 120;
+  if (tiny && token.length) [request setValue:[@"Bearer " stringByAppendingString:token] forHTTPHeaderField:@"Authorization"];
   [request setValue:[NSString stringWithFormat:@"multipart/form-data; boundary=%@", boundary] forHTTPHeaderField:@"Content-Type"];
   NSURLSessionDataTask *transcriptionTask = [self.session dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
     [NSFileManager.defaultManager removeItemAtPath:ownedPath error:nil];
@@ -699,20 +821,20 @@ RCT_EXPORT_METHOD(transcribeRecording:(NSString *)path baseURL:(NSString *)baseU
     if (error || status < 200 || status >= 300) {
       NSString *detail = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] ?: @"";
       if (detail.length > 512) detail = [detail substringToIndex:512];
-      NSString *message = error.localizedDescription ?: (detail.length ? detail : [NSString stringWithFormat:@"Whisper server returned HTTP %ld", (long)status]);
+      NSString *message = error.localizedDescription ?: (detail.length ? detail : [NSString stringWithFormat:@"Speech recognition returned HTTP %ld", (long)status]);
       dispatch_async(dispatch_get_main_queue(), ^{ reject(@"TRANSCRIPTION_FAILED", message, error); });
       return;
     }
     NSError *parseError = nil;
     id decoded = [NSJSONSerialization JSONObjectWithData:data options:0 error:&parseError];
     if (parseError || ![decoded isKindOfClass:NSDictionary.class]) {
-      dispatch_async(dispatch_get_main_queue(), ^{ reject(@"TRANSCRIPTION_FAILED", parseError.localizedDescription ?: @"Whisper server returned invalid JSON", parseError); });
+      dispatch_async(dispatch_get_main_queue(), ^{ reject(@"TRANSCRIPTION_FAILED", parseError.localizedDescription ?: @"Speech recognition returned invalid JSON", parseError); });
       return;
     }
     NSDictionary *json = decoded;
     NSString *text = [json[@"text"] isKindOfClass:NSString.class] ? [json[@"text"] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] : nil;
     if (!text) {
-      dispatch_async(dispatch_get_main_queue(), ^{ reject(@"TRANSCRIPTION_FAILED", @"Whisper server returned JSON without a text field", nil); });
+      dispatch_async(dispatch_get_main_queue(), ^{ reject(@"TRANSCRIPTION_FAILED", @"Speech recognition returned JSON without a text field", nil); });
       return;
     }
     NSMutableDictionary *result = [@{@"text": text} mutableCopy];
@@ -723,12 +845,15 @@ RCT_EXPORT_METHOD(transcribeRecording:(NSString *)path baseURL:(NSString *)baseU
   [transcriptionTask resume];
 }
 RCT_EXPORT_METHOD(synthesizeSpeech:(NSString *)baseURL model:(NSString *)model text:(NSString *)text voice:(NSString *)voice steps:(NSInteger)steps token:(NSString *)token resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
-  if (!baseURL.length || !text.length) { reject(@"INVALID_ARGUMENT", @"TTS server URL and text are required", nil); return; }
-  NSURL *url = [NSURL URLWithString:[baseURL stringByAppendingString:@"/v1/audio/speech"]];
-  if (!url) { reject(@"INVALID_ARGUMENT", @"Invalid TTS server URL", nil); return; }
-  // Send both fields while older bundled servers are still in the wild. New
-  // servers use OpenAI's instructions field; legacy servers read voice.
   NSDictionary *body = @{ @"model": model.length ? model : @"omni-odia", @"input": text, @"instructions": voice.length ? voice : @"", @"voice": voice.length ? voice : @"", @"response_format": @"wav", @"steps": @(steps) };
+  [self playHTTPSpeech:baseURL payload:body token:token resolve:resolve reject:reject];
+}
+RCT_EXPORT_METHOD(synthesizeSpeechRequest:(NSString *)baseURL payload:(NSDictionary *)body token:(NSString *)token resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  [self playHTTPSpeech:baseURL payload:body token:token resolve:resolve reject:reject];
+}
+- (void)playHTTPSpeech:(NSString *)baseURL payload:(NSDictionary *)body token:(NSString *)token resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+  NSURL *url = [NSURL URLWithString:[baseURL stringByAppendingString:@"/v1/audio/speech"]];
+  if (!isLoopbackURL(url) || ![body[@"input"] length]) { reject(@"INVALID_ARGUMENT", @"Local TTS URL and text are required", nil); return; }
   NSData *json = [NSJSONSerialization dataWithJSONObject:body options:0 error:nil];
   NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url]; request.HTTPMethod = @"POST"; request.HTTPBody = json; [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
   if (token.length) [request setValue:[NSString stringWithFormat:@"Bearer %@", token] forHTTPHeaderField:@"Authorization"];
@@ -792,7 +917,7 @@ RCT_EXPORT_METHOD(resumeSpeech:(RCTPromiseResolveBlock)resolve rejecter:(RCTProm
   }
   else { [self resetSpeechState]; if (reject) reject(@"AUDIO_FAILED", @"Audio playback stopped unexpectedly", nil); }
 }
-RCT_EXPORT_METHOD(getServerStatus:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) { resolve(@{ @"tts": @(self.ttsProcess && self.ttsProcess.isRunning), @"llm": @(self.llmProcess && self.llmProcess.isRunning), @"gateway": @(self.gatewayProcess && self.gatewayProcess.isRunning), @"avatar": @(self.avatarProcess && self.avatarProcess.isRunning), @"whisper": @(self.whisperProcess && self.whisperProcess.isRunning) }); }
+RCT_EXPORT_METHOD(getServerStatus:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) { resolve(@{ @"tts": @(self.ttsProcess.isRunning || self.extraSpeechTasks[@"mithi"].isRunning), @"llm": @(self.llmProcess && self.llmProcess.isRunning), @"gateway": @(self.gatewayProcess && self.gatewayProcess.isRunning), @"avatar": @(self.avatarProcess && self.avatarProcess.isRunning), @"whisper": @(self.whisperProcess.isRunning || self.extraSpeechTasks[@"tinyasr"].isRunning) }); }
 RCT_EXPORT_METHOD(getLocalIP:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) { struct ifaddrs *interfaces = NULL; NSString *result = @"127.0.0.1"; if (getifaddrs(&interfaces) == 0) { for (struct ifaddrs *ifa = interfaces; ifa; ifa = ifa->ifa_next) if ((ifa->ifa_flags & IFF_UP) && ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_INET && strcmp(ifa->ifa_name, "lo0") != 0) { char buffer[INET_ADDRSTRLEN]; inet_ntop(AF_INET, &((struct sockaddr_in *)ifa->ifa_addr)->sin_addr, buffer, sizeof(buffer)); result = [NSString stringWithUTF8String:buffer]; break; } freeifaddrs(interfaces); } resolve(result); }
 RCT_EXPORT_METHOD(generateAccessToken:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
   unsigned char bytes[32];
@@ -1035,6 +1160,8 @@ RCT_EXPORT_METHOD(keepAwake:(BOOL)enabled) {
   if (enabled) self.activity = [NSProcessInfo.processInfo beginActivityWithOptions:NSActivityUserInitiated reason:@"Local model inference"];
 }
 - (void)invalidate {
+  [self stopExtraSpeech:@"mithi"];
+  [self stopExtraSpeech:@"tinyasr"];
   [self stopTTSProcess];
   ++self.speechGeneration;
   [self.speechTask cancel]; self.speechTask = nil;

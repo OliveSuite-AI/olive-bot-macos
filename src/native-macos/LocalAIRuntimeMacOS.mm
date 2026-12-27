@@ -157,14 +157,20 @@ RCT_EXPORT_METHOD(omniInit:(NSString *)modelPath tokenizerPath:(NSString *)codec
   });
 }
 RCT_EXPORT_METHOD(synthesizeStreamText:(NSString *)baseURL model:(NSString *)model text:(NSString *)text voice:(NSString *)voice steps:(NSInteger)steps resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
-  if (!baseURL.length || !text.length) { reject(@"INVALID_ARGUMENT", @"TTS server URL and text are required", nil); return; }
-  NSURL *url = [NSURL URLWithString:[baseURL stringByAppendingString:@"/v1/audio/speech"]];
-  if (!url) { reject(@"INVALID_ARGUMENT", @"Invalid TTS server URL", nil); return; }
-  // Keep the legacy voice field for already-installed TTS servers. The
-  // rebuilt server prefers instructions, while older builds only parse voice.
   NSDictionary *body = @{ @"model": model.length ? model : @"omni-odia", @"input": text, @"instructions": voice.length ? voice : @"", @"voice": voice.length ? voice : @"", @"response_format": @"wav", @"steps": @(steps) };
+  [self playHTTPSpeech:baseURL payload:body token:@"" resolve:resolve reject:reject];
+}
+RCT_EXPORT_METHOD(synthesizeStreamRequest:(NSString *)baseURL payload:(NSDictionary *)body token:(NSString *)token resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  [self playHTTPSpeech:baseURL payload:body token:token resolve:resolve reject:reject];
+}
+- (void)playHTTPSpeech:(NSString *)baseURL payload:(NSDictionary *)body token:(NSString *)token resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+  NSURL *url = [NSURL URLWithString:[baseURL stringByAppendingString:@"/v1/audio/speech"]];
+  if (![url.scheme isEqualToString:@"http"] || ![@[@"localhost", @"127.0.0.1"] containsObject:url.host ?: @""] || ![body[@"input"] length]) {
+    reject(@"INVALID_ARGUMENT", @"Local TTS URL and text are required", nil); return;
+  }
   NSData *json = [NSJSONSerialization dataWithJSONObject:body options:0 error:nil];
   NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url]; request.HTTPMethod = @"POST"; request.HTTPBody = json; [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+  if (token.length) [request setValue:[@"Bearer " stringByAppendingString:token] forHTTPHeaderField:@"Authorization"];
   uint64_t generation = ++_generation; [self failPlayback:@"CANCELLED" message:@"Speech superseded"];
   NSURLSessionDataTask *task = [[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
     NSHTTPURLResponse *http = (NSHTTPURLResponse *)response;
